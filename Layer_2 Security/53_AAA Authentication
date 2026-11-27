@@ -1,0 +1,196 @@
+Name :
+================
+AAA Authentication
+
+Why we did this
+================
+Initially, network devices used local usernames and passwords.
+
+Example:
+
+SW1:
+admin / Cisco123
+
+SW2:
+admin / Cisco123
+
+SW3:
+admin / Cisco123
+
+As the network grows, managing user accounts on every device becomes difficult.
+
+Problems:
+
+- Local account management
+- Password inconsistency
+- No centralized control
+- Difficult auditing
+- No user activity tracking
+
+Administrators needed centralized access control.
+
+Cisco introduced AAA.
+
+AAA stands for:
+
+A = Authentication
+A = Authorization
+A = Accounting
+
+AAA centralizes administrator access management using servers such as:
+
+- RADIUS
+- TACACS+
+
+What will happen
+================
+1. Administrator attempts login.
+2. Device contacts AAA Server.
+3. Username and password are verified.
+4. User permissions are determined.
+5. User activities can be logged.
+6. Access is granted or denied.
+
+Example
+
+Without AAA
+------------
+
+Admin
+  |
+  |
+Switch
+
+User Database Stored Locally
+
+Result:
+--------
+Each switch manages its own users.
+
+
+With AAA
+---------
+
+Admin
+   |
+   |
+Switch
+   |
+AAA Server
+
+Result:
+--------
+Centralized Authentication
+
+All devices use same account database.
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Centralized authentication.
+2. Centralized authorization.
+3. User activity tracking.
+4. Simplified account management.
+5. Better security and compliance.
+6. Consistent access policies.
+7. Scalable for enterprise environments.
+
+Disadvantages
+-------------
+1. Requires AAA server infrastructure.
+2. More complex than local accounts.
+3. Server failure can affect authentication.
+4. Additional configuration required.
+5. Dependency on network reachability.
+
+Hence what came next
+--------------------
+AAA provides the framework for centralized authentication.
+
+The next step is implementing a backend authentication server.
+
+Cisco commonly uses:
+
+RADIUS
+
+which provides centralized Authentication and Authorization for network devices and users.
+
+This led to:
+
+RADIUS Integration
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Create Local Backup User
+
+Switch(config)# username admin privilege 15 secret Cisco@123
+
+
+Configure Login Authentication
+
+Switch(config)# aaa authentication login default local
+
+
+Apply to VTY Lines
+
+Switch(config)# line vty 0 4
+Switch(config-line)# login authentication default
+Switch(config-line)# transport input ssh
+
+Verification
+============
+
+show running-config | section aaa
+
+show aaa sessions
+
+show users
+
+Expected Result
+===============
+
+Authentication:
+---------------
+Managed by AAA
+
+Login Control:
+--------------
+Centralized
+
+User Validation:
+----------------
+Required
+
+Unauthorized Users:
+-------------------
+Denied
+
+Management Security:
+--------------------
+Improved
+
+Summary
+=======
+
+Problem:
+Managing local usernames on every device is difficult and does not scale.
+
+Solution:
+AAA centralizes Authentication, Authorization, and Accounting.
+
+Benefit:
+Provides centralized user management, auditing, and access control.
+
+Limitation:
+Still requires a backend authentication server.
+
+Next Practical:
+RADIUS Integration
