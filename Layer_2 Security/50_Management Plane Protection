@@ -1,0 +1,226 @@
+Name :
+================
+Management Plane Protection
+
+Why we did this
+================
+After creating a Secure Management VLAN, the management network became isolated from user traffic.
+
+However, attackers could still target the switch management plane through:
+
+- SSH
+- Telnet
+- SNMP
+- HTTP
+- HTTPS
+- Console Access
+- VTY Access
+
+If an attacker gains access to the Management Plane, they may:
+
+- Change configurations
+- Shutdown interfaces
+- Create backdoors
+- Capture credentials
+- Disrupt network operations
+
+Administrators therefore needed to secure the management services themselves.
+
+This is called Management Plane Protection.
+
+What will happen
+================
+1. Only authorized administrators can access the switch.
+2. Telnet is disabled.
+3. SSH is enabled.
+4. Access is restricted using ACLs.
+5. Unused services are disabled.
+6. Management traffic is isolated.
+7. Administrative access becomes secure.
+
+Example
+
+Without Protection
+------------------
+
+User VLAN
+     |
+     |
+Any Device
+     |
+     |
+Switch Management
+
+Result:
+--------
+Management Access Exposed
+
+
+With Protection
+---------------
+
+Admin PC
+     |
+Management VLAN
+     |
+SSH + ACL
+     |
+Switch
+
+Result:
+--------
+Authorized Access Only
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Secures administrative access.
+2. Prevents unauthorized management access.
+3. Eliminates insecure protocols such as Telnet.
+4. Reduces attack surface.
+5. Supports centralized administration.
+6. Improves compliance and auditing.
+7. Protects critical network infrastructure.
+
+Disadvantages
+-------------
+1. Requires proper planning.
+2. ACL mistakes can lock out administrators.
+3. Additional management overhead.
+4. Requires SSH key generation and maintenance.
+5. Not a substitute for AAA authentication.
+
+Hence what came next
+--------------------
+Even with SSH enabled, local usernames stored on the switch are not ideal for large enterprises.
+
+Administrators wanted centralized authentication and authorization.
+
+This led to:
+
+SSH Access Security
+
+followed by
+
+AAA Authentication
+RADIUS
+TACACS+
+
+for enterprise-grade access control.
+
+One-Shot Configuration
+======================
+
+Configure Hostname
+
+Switch(config)# hostname SW1
+
+
+Configure Domain Name
+
+Switch(config)# ip domain-name company.local
+
+
+Create Local Admin User
+
+Switch(config)# username admin privilege 15 secret Cisco@123
+
+
+Generate RSA Key
+
+Switch(config)# crypto key generate rsa modulus 2048
+
+
+Enable SSH Version 2
+
+Switch(config)# ip ssh version 2
+
+
+Disable HTTP Server
+
+Switch(config)# no ip http server
+
+(Optional)
+
+Switch(config)# no ip http secure-server
+
+
+Restrict VTY Access
+
+Switch(config)# access-list 10 permit 192.168.99.0 0.0.0.255
+
+
+Configure VTY Lines
+
+Switch(config)# line vty 0 4
+Switch(config-line)# transport input ssh
+Switch(config-line)# login local
+Switch(config-line)# access-class 10 in
+
+
+Configure Management VLAN Gateway
+
+Switch(config)# ip default-gateway 192.168.99.1
+
+Verification
+============
+
+show ip ssh
+
+show users
+
+show access-lists
+
+show running-config | section vty
+
+Expected Result
+===============
+
+Management Access:
+------------------
+SSH Only
+
+Telnet:
+-------
+Disabled
+
+Authorized Administrators:
+--------------------------
+Allowed
+
+Unauthorized Access:
+--------------------
+Blocked
+
+Management Services:
+--------------------
+Protected
+
+Network Security:
+-----------------
+Improved
+
+Summary
+=======
+
+Problem:
+Attackers could target switch management services and gain administrative access.
+
+Solution:
+Implement Management Plane Protection using:
+- SSH
+- ACLs
+- Local User Authentication
+- Secure Management VLAN
+- Disable Insecure Services
+
+Benefit:
+Protects network devices from unauthorized administrative access.
+
+Limitation:
+Authentication is still local to the device.
+
+Next Practical:
+SSH Access Security
