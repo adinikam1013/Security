@@ -1,0 +1,173 @@
+Name :
+================
+Telnet Disable
+
+Why we did this
+================
+Telnet was one of the earliest remote management protocols used to manage network devices.
+
+The biggest problem with Telnet is that it transmits:
+
+- Username
+- Password
+- Commands
+- Device Responses
+
+in Plain Text.
+
+Anyone capturing network traffic can read administrator credentials.
+
+This creates a major security risk.
+
+To prevent credential theft and unauthorized access, organizations disable Telnet and use SSH instead.
+
+What will happen
+================
+1. Telnet access is disabled.
+2. Remote users cannot connect using Telnet.
+3. Only secure management methods are allowed.
+4. SSH becomes the preferred administration method.
+5. Credentials are no longer transmitted in plain text.
+
+Example
+
+Before
+------
+
+Admin PC
+    |
+ Telnet
+    |
+Switch
+
+Result:
+--------
+Credentials Visible
+
+
+After
+-----
+
+Admin PC
+    |
+ SSH
+    |
+Switch
+
+Result:
+--------
+Encrypted Communication
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Eliminates insecure remote access.
+2. Prevents credential theft.
+3. Reduces attack surface.
+4. Forces use of encrypted management protocols.
+5. Improves compliance and security posture.
+6. Protects administrator accounts.
+7. Security best practice.
+
+Disadvantages
+-------------
+1. SSH must be configured first.
+2. Legacy systems using Telnet may stop working.
+3. Administrators must manage SSH keys.
+4. Does not provide centralized authentication.
+5. Requires additional access controls.
+
+Hence what came next
+--------------------
+After disabling Telnet and enabling SSH, administrators still had to maintain local user accounts on every switch.
+
+Large enterprises needed centralized authentication.
+
+This led to:
+
+AAA Authentication
+
+which centralizes:
+
+- Authentication
+- Authorization
+- Accounting
+
+for network device administration.
+
+One-Shot Configuration
+======================
+
+Enable SSH Only
+
+Switch(config)# line vty 0 4
+Switch(config-line)# transport input ssh
+
+OR
+
+Disable Telnet Completely
+
+Switch(config)# line vty 0 4
+Switch(config-line)# transport input none
+
+
+Recommended Configuration
+
+Switch(config)# username admin privilege 15 secret Cisco@123
+Switch(config)# ip domain-name company.local
+Switch(config)# crypto key generate rsa modulus 2048
+Switch(config)# ip ssh version 2
+
+Switch(config)# line vty 0 4
+Switch(config-line)# login local
+Switch(config-line)# transport input ssh
+
+Verification
+============
+
+show running-config | section vty
+
+show ip ssh
+
+Expected Result
+===============
+
+Telnet:
+-------
+Disabled
+
+SSH:
+----
+Enabled
+
+Credentials:
+------------
+Encrypted
+
+Remote Management:
+------------------
+Secure
+
+Attack Surface:
+---------------
+Reduced
+
+Summary
+=======
+
+Problem:
+Telnet sends usernames, passwords, and commands in plain text.
+
+Solution:
+Disable Telnet and use SSH for device management.
+
+Benefit:
+Protects administrative access and prevents credential theft.
+
+Limitation:
+Authentication is still locally managed.
+
+Next Practical:
+AAA Authentication
