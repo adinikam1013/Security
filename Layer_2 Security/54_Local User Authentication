@@ -1,0 +1,160 @@
+Name :
+================
+Local User Authentication
+
+Why we did this
+================
+Before deploying centralized authentication solutions such as:
+
+- RADIUS
+- TACACS+
+- AAA Servers
+
+network devices still needed a way to authenticate administrators.
+
+For small networks, branch offices, labs, and backup access scenarios, storing user accounts directly on the switch is a simple solution.
+
+Cisco provides Local User Authentication where usernames and passwords are stored in the device configuration.
+
+This ensures only authorized users can access the switch.
+
+What will happen
+================
+1. Administrator attempts to access the switch.
+2. Switch checks its local user database.
+3. Username and password are verified locally.
+4. Access is granted or denied.
+5. No external server is required.
+
+Example
+
+Stored on Switch:
+
+Username: admin
+Password: Cisco@123
+
+User Login:
+
+admin
+Cisco@123
+
+Result:
+--------
+Login Successful
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Simple to configure.
+2. No external authentication server required.
+3. Works in isolated networks.
+4. Useful as AAA fallback authentication.
+5. Low deployment cost.
+6. Ideal for labs and small environments.
+7. Fast authentication process.
+
+Disadvantages
+-------------
+1. User accounts must be created on every device.
+2. Difficult to manage large networks.
+3. No centralized user management.
+4. Limited auditing and accounting.
+5. Password changes require updates on multiple devices.
+6. Does not scale well for enterprises.
+
+Hence what came next
+--------------------
+As organizations grew, maintaining local accounts on hundreds of devices became difficult.
+
+Administrators wanted:
+
+- Centralized User Management
+- Centralized Authentication
+- Better Auditing
+- Policy Enforcement
+
+This led to:
+
+RADIUS Integration
+
+where authentication is performed by a centralized RADIUS Server instead of local usernames on every device.
+
+One-Shot Configuration
+======================
+
+Create Local Admin User
+
+Switch(config)# username admin privilege 15 secret Cisco@123
+
+(Optional)
+
+Switch(config)# enable secret Class@123
+
+
+Configure VTY Access
+
+Switch(config)# line vty 0 4
+Switch(config-line)# login local
+Switch(config-line)# transport input ssh
+
+
+Configure Console Access
+
+Switch(config)# line console 0
+Switch(config-line)# login local
+
+Verification
+============
+
+show running-config | include username
+
+show users
+
+show privilege
+
+Expected Result
+===============
+
+Username:
+---------
+Stored Locally
+
+Authentication:
+---------------
+Performed By Switch
+
+External Server:
+----------------
+Not Required
+
+Authorized User:
+----------------
+Allowed
+
+Unauthorized User:
+------------------
+Denied
+
+Management Security:
+--------------------
+Enabled
+
+Summary
+=======
+
+Problem:
+Switch access needed authentication even when no AAA server was available.
+
+Solution:
+Use Local User Authentication with locally stored usernames and passwords.
+
+Benefit:
+Simple, reliable, and useful for small networks or AAA fallback access.
+
+Limitation:
+Difficult to manage across large enterprise environments.
+
+Next Practical:
+RADIUS Integration
