@@ -1,0 +1,217 @@
+Name :
+================
+SNMPv3 Security
+
+Why we did this
+================
+Organizations use SNMP (Simple Network Management Protocol) to monitor and manage network devices.
+
+Typical Uses:
+
+- Network Monitoring
+- Bandwidth Monitoring
+- Interface Monitoring
+- Fault Management
+- Device Inventory
+
+Earlier versions:
+
+- SNMPv1
+- SNMPv2c
+
+used Community Strings such as:
+
+public
+private
+
+The problem was:
+
+- No encryption
+- Weak authentication
+- Easy packet sniffing
+- Easy credential theft
+
+An attacker could capture network traffic and discover:
+
+- Device Information
+- Interface Information
+- Network Topology
+- Management Credentials
+
+To solve these problems, Cisco introduced SNMPv3.
+
+SNMPv3 provides:
+
+- Authentication
+- Encryption
+- Access Control
+
+What will happen
+================
+1. SNMP Manager sends request.
+2. Device verifies user identity.
+3. Authentication is checked.
+4. Traffic is encrypted.
+5. Only authorized SNMP users can access device information.
+6. Monitoring remains secure.
+
+Example
+
+SNMPv2c
+--------
+
+NMS -------- Switch
+
+Community String:
+public
+
+Traffic:
+Plain Text
+
+Result:
+--------
+Easy to Capture
+
+
+SNMPv3
+-------
+
+NMS -------- Switch
+
+User:
+snmpadmin
+
+Authentication:
+SHA
+
+Encryption:
+AES
+
+Result:
+--------
+Secure Communication
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Encrypts management traffic.
+2. Provides user authentication.
+3. Provides message integrity.
+4. Protects network monitoring data.
+5. Supports access control.
+6. Industry standard security.
+7. Prevents SNMP credential theft.
+
+Disadvantages
+-------------
+1. More complex configuration.
+2. Requires user creation.
+3. Additional CPU resources needed.
+4. Monitoring tools must support SNMPv3.
+5. More administrative overhead than SNMPv2c.
+
+Hence what came next
+--------------------
+Even with secure management protocols such as SSH and SNMPv3, network devices may still expose unnecessary services.
+
+Examples:
+
+- HTTP
+- Finger
+- BOOTP
+- CDP
+- Small TCP Services
+
+Every unnecessary service increases the attack surface.
+
+This led to:
+
+Disable Unused Services
+
+to reduce the number of exploitable services running on network devices.
+
+One-Shot Configuration
+======================
+
+Create SNMP View
+
+Switch(config)# snmp-server view READONLY iso included
+
+
+Create SNMPv3 Group
+
+Switch(config)# snmp-server group NMSGROUP v3 priv read READONLY
+
+
+Create SNMPv3 User
+
+Switch(config)# snmp-server user snmpadmin NMSGROUP v3 auth sha Cisco123 priv aes 128 Cisco123
+
+
+(Optional)
+
+Restrict SNMP Access Using ACL
+
+Switch(config)# access-list 10 permit 192.168.99.10
+
+Switch(config)# snmp-server group NMSGROUP v3 priv read READONLY access 10
+
+Verification
+============
+
+show snmp user
+
+show snmp group
+
+show running-config | include snmp
+
+Expected Result
+===============
+
+SNMP Version:
+-------------
+SNMPv3
+
+Authentication:
+---------------
+SHA
+
+Encryption:
+-----------
+AES-128
+
+Unauthorized Access:
+--------------------
+Blocked
+
+Monitoring:
+-----------
+Secure
+
+Credentials:
+------------
+Protected
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+SNMPv1 and SNMPv2c use plaintext community strings and provide weak security.
+
+Solution:
+Implement SNMPv3 with Authentication and Encryption.
+
+Benefit:
+Provides secure monitoring, protects credentials, and prevents information disclosure.
+
+Limitation:
+Requires proper user and key management.
+
+Next Practical:
+Disable Unused Services
