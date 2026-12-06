@@ -1,0 +1,210 @@
+Name :
+================
+TACACS+ Integration
+
+Why we did this
+================
+RADIUS provides centralized authentication and basic authorization.
+
+However, network administrators needed more control over what users can do after login.
+
+Example:
+
+Admin1:
+Can run all commands.
+
+Helpdesk1:
+Can run only show commands.
+
+Intern1:
+Can only view configurations.
+
+RADIUS is excellent for user authentication, but TACACS+ provides much more detailed control for device administration.
+
+TACACS+ stands for:
+
+Terminal Access Controller Access-Control System Plus
+
+It is a Cisco protocol designed specifically for device administration.
+
+What will happen
+================
+1. Administrator attempts login.
+2. Switch contacts TACACS+ Server.
+3. User credentials are verified.
+4. TACACS+ determines authorized commands.
+5. User receives appropriate privilege level.
+6. Commands can be logged individually.
+7. Access is granted or denied.
+
+Example
+
+Without TACACS+
+---------------
+
+Admin logs in.
+
+Result:
+--------
+Full Access Granted
+
+
+With TACACS+
+------------
+
+Admin1:
+--------
+show run
+conf t
+reload
+
+Allowed
+
+
+Helpdesk1:
+----------
+show run
+
+Allowed
+
+conf t
+
+Denied
+
+Result:
+--------
+Per-Command Control
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Centralized authentication.
+2. Centralized authorization.
+3. Per-command authorization.
+4. Detailed command logging.
+5. Better security than local users.
+6. Excellent for network device administration.
+7. Enterprise-grade auditing and compliance.
+
+Disadvantages
+-------------
+1. Requires TACACS+ Server.
+2. More complex than local authentication.
+3. Additional server infrastructure needed.
+4. Depends on network connectivity.
+5. Cisco-oriented technology.
+
+Hence what came next
+--------------------
+After centralizing administrator access, organizations wanted to secure monitoring and management protocols as well.
+
+Administrators needed secure monitoring of switches and routers.
+
+This led to:
+
+SNMPv3 Security
+
+which provides authenticated and encrypted network monitoring.
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Configure TACACS+ Server
+
+Switch(config)# tacacs server TACACS1
+Switch(config-server-tacacs)# address ipv4 192.168.99.20
+Switch(config-server-tacacs)# key Cisco123
+
+
+Configure Authentication
+
+Switch(config)# aaa authentication login default group tacacs+ local
+
+
+Configure Authorization
+
+Switch(config)# aaa authorization exec default group tacacs+ local
+
+Switch(config)# aaa authorization commands 15 default group tacacs+ local
+
+
+Configure Accounting
+
+Switch(config)# aaa accounting exec default start-stop group tacacs+
+
+Switch(config)# aaa accounting commands 15 default start-stop group tacacs+
+
+
+Configure VTY Lines
+
+Switch(config)# line vty 0 4
+Switch(config-line)# login authentication default
+Switch(config-line)# transport input ssh
+
+
+Create Local Backup User
+
+Switch(config)# username admin privilege 15 secret Cisco@123
+
+Verification
+============
+
+show tacacs
+
+show aaa servers
+
+show running-config | section aaa
+
+show running-config | section tacacs
+
+Expected Result
+===============
+
+Authentication:
+---------------
+Performed by TACACS+
+
+Authorization:
+--------------
+Per-command control available
+
+Accounting:
+-----------
+Command logging enabled
+
+User Access:
+------------
+Centralized
+
+Unauthorized Commands:
+----------------------
+Blocked
+
+Administrative Security:
+------------------------
+Enhanced
+
+Summary
+=======
+
+Problem:
+Administrators needed centralized authentication with detailed command-level control.
+
+Solution:
+Integrate TACACS+ with AAA.
+
+Benefit:
+Provides Authentication, Authorization, and Accounting with per-command control and auditing.
+
+Limitation:
+Requires TACACS+ server infrastructure.
+
+Next Practical:
+SNMPv3 Security
