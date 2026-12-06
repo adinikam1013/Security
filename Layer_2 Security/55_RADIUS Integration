@@ -1,0 +1,196 @@
+Name :
+================
+RADIUS Integration
+
+Why we did this
+================
+Local User Authentication works well for small environments.
+
+However, in large enterprises there may be:
+
+- Hundreds of Switches
+- Hundreds of Routers
+- Thousands of Users
+
+Managing local usernames on every device becomes difficult.
+
+Problems:
+
+- Password changes must be repeated everywhere
+- No centralized user management
+- Limited auditing
+- Difficult compliance reporting
+
+Administrators needed centralized authentication.
+
+Cisco uses RADIUS (Remote Authentication Dial-In User Service) for centralized Authentication, Authorization, and Accounting (AAA).
+
+Instead of checking local usernames, network devices consult a RADIUS Server.
+
+What will happen
+================
+1. User attempts login.
+2. Switch forwards credentials to the RADIUS Server.
+3. RADIUS validates username and password.
+4. Access is granted or denied.
+5. Login activity can be logged.
+6. Centralized administration becomes possible.
+
+Example
+
+Without RADIUS
+--------------
+
+SW1 -> Local User Database
+SW2 -> Local User Database
+SW3 -> Local User Database
+
+Result:
+--------
+Account management on every device.
+
+
+With RADIUS
+-----------
+
+SW1 ----\
+SW2 ----- RADIUS Server
+SW3 ----/
+
+Result:
+--------
+Centralized Authentication
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Centralized authentication.
+2. Simplifies user administration.
+3. Supports AAA.
+4. Provides authentication logging.
+5. Supports 802.1X authentication.
+6. Improves compliance and auditing.
+7. Scales well for enterprises.
+
+Disadvantages
+-------------
+1. Requires a RADIUS Server.
+2. Authentication depends on network connectivity.
+3. Additional infrastructure required.
+4. More complex than local authentication.
+5. Authorization capabilities are not as granular as TACACS+.
+
+Hence what came next
+--------------------
+RADIUS is excellent for centralized authentication.
+
+However, network administrators wanted:
+
+- Per-command authorization
+- Detailed command logging
+- Better device administration control
+
+Cisco introduced:
+
+TACACS+
+
+which provides stronger Authorization and Accounting capabilities for network device management.
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Configure RADIUS Server
+
+Switch(config)# radius server RADIUS1
+Switch(config-radius-server)# address ipv4 192.168.99.10 auth-port 1812 acct-port 1813
+Switch(config-radius-server)# key Cisco123
+
+
+Configure AAA Authentication
+
+Switch(config)# aaa authentication login default group radius local
+
+
+Configure AAA Authorization
+
+Switch(config)# aaa authorization exec default group radius local
+
+
+Configure AAA Accounting
+
+Switch(config)# aaa accounting exec default start-stop group radius
+
+
+Configure VTY Access
+
+Switch(config)# line vty 0 4
+Switch(config-line)# login authentication default
+Switch(config-line)# transport input ssh
+
+
+Create Local Backup Account
+
+Switch(config)# username admin privilege 15 secret Cisco@123
+
+Verification
+============
+
+show aaa servers
+
+show radius statistics
+
+show running-config | section aaa
+
+show running-config | section radius
+
+Expected Result
+===============
+
+User Authentication:
+--------------------
+Performed by RADIUS Server
+
+Centralized Login:
+------------------
+Enabled
+
+Login Logging:
+--------------
+Available
+
+AAA:
+----
+Active
+
+Local User:
+-----------
+Used as fallback if RADIUS is unavailable
+
+Management Security:
+--------------------
+Improved
+
+Summary
+=======
+
+Problem:
+Local user authentication does not scale in large enterprise environments.
+
+Solution:
+Integrate network devices with a centralized RADIUS Server.
+
+Benefit:
+Provides centralized authentication, authorization, and accounting.
+
+Limitation:
+Limited command-level authorization compared to TACACS+.
+
+Next Practical:
+TACACS+ Integration
