@@ -1,0 +1,157 @@
+Name :
+================
+SPAN Monitoring (Switched Port Analyzer)
+
+Why we did this
+================
+Normally, a switch forwards traffic only to the destination port.
+
+Example:
+
+PC1 ---- Switch ---- PC2
+
+Traffic between PC1 and PC2 is not visible on other switch ports.
+
+This is great for performance, but it creates a challenge for:
+
+- Network Troubleshooting
+- Security Monitoring
+- Packet Analysis
+- Intrusion Detection
+- Protocol Analysis
+
+Administrators needed a way to copy traffic from one port or VLAN to another port for monitoring purposes.
+
+To solve this problem, Cisco introduced SPAN (Switched Port Analyzer).
+
+SPAN mirrors network traffic to a monitoring port where tools such as Wireshark can analyze packets.
+
+What will happen
+================
+1. Source Port or VLAN is selected.
+2. Switch copies traffic from the source.
+3. Traffic is sent to a Destination Port.
+4. Monitoring device receives copied packets.
+5. Original traffic flow remains unaffected.
+6. Administrators can analyze network traffic.
+
+Example
+
+Without SPAN
+------------
+
+PC1 ---- Switch ---- PC2
+
+Traffic:
+---------
+Visible only to PC1 and PC2
+
+
+With SPAN
+---------
+
+PC1 ---- Switch ---- PC2
+             |
+             |
+         SPAN Port
+             |
+          Wireshark
+
+Result:
+--------
+Traffic can be monitored and analyzed.
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Supports packet capture.
+2. Helps network troubleshooting.
+3. Useful for security monitoring.
+4. Works with IDS/IPS systems.
+5. Allows protocol analysis.
+6. No impact on production traffic flow.
+7. Widely used by network engineers.
+
+Disadvantages
+-------------
+1. Consumes switch resources.
+2. High traffic volumes may cause packet drops.
+3. Destination port cannot be used for normal traffic.
+4. Not an attack prevention mechanism.
+5. Requires monitoring tools for analysis.
+
+Hence what came next
+--------------------
+After monitoring traffic using SPAN, administrators wanted the ability to analyze traffic from remote switches without physically connecting to each switch.
+
+This led to:
+
+RSPAN (Remote SPAN)
+
+which allows mirrored traffic to be transported across the network to a centralized monitoring location.
+
+One-Shot Configuration
+======================
+
+Monitor Traffic from Source Interface
+
+Switch(config)# monitor session 1 source interface fa0/1
+
+
+Configure Destination Interface
+
+Switch(config)# monitor session 1 destination interface fa0/24
+
+Verification
+============
+
+show monitor session 1
+
+show monitor
+
+Expected Result
+===============
+
+Source Port:
+------------
+Fa0/1
+
+Destination Port:
+-----------------
+Fa0/24
+
+Traffic:
+---------
+Mirrored Successfully
+
+Wireshark:
+----------
+Receives Copied Packets
+
+Packet Analysis:
+----------------
+Available
+
+Security Monitoring:
+--------------------
+Enabled
+
+Summary
+=======
+
+Problem:
+Switches normally forward traffic only to the intended destination, making packet analysis difficult.
+
+Solution:
+Use SPAN to mirror traffic from a source port or VLAN to a monitoring port.
+
+Benefit:
+Provides visibility for troubleshooting, security monitoring, and packet analysis.
+
+Limitation:
+Only works locally on the same switch.
+
+Next Practical:
+RSPAN (Remote SPAN)
