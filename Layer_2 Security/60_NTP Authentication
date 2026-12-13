@@ -1,0 +1,185 @@
+Name :
+================
+NTP Authentication
+
+Why we did this
+================
+Many network security features depend on accurate time.
+
+Examples:
+
+- Syslog
+- AAA Accounting
+- RADIUS Logs
+- TACACS+ Logs
+- Security Investigations
+- Compliance Audits
+
+Without synchronized time:
+
+- Logs become inaccurate.
+- Event correlation becomes difficult.
+- Troubleshooting takes longer.
+- Security investigations become unreliable.
+
+Although NTP (Network Time Protocol) synchronizes time, attackers can attempt to spoof NTP servers and provide incorrect time information.
+
+To prevent this, Cisco supports NTP Authentication.
+
+NTP Authentication ensures that the switch accepts time updates only from trusted NTP servers.
+
+What will happen
+================
+1. The switch contacts the NTP server.
+2. Authentication keys are exchanged.
+3. The switch verifies the NTP server.
+4. If authentication succeeds:
+   - Time is synchronized.
+5. If authentication fails:
+   - Time updates are rejected.
+6. Accurate and trusted timestamps are maintained.
+
+Example
+
+Without Authentication
+----------------------
+
+Switch ---- Fake NTP Server
+
+Result:
+--------
+Incorrect Time Learned
+
+Logs Become Unreliable
+
+
+With Authentication
+-------------------
+
+Switch ---- Trusted NTP Server
+
+Authentication Key Verified
+
+Result:
+--------
+Time Synchronization Accepted
+
+Fake Servers Rejected
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Prevents unauthorized NTP updates.
+2. Protects log integrity.
+3. Improves audit accuracy.
+4. Helps security investigations.
+5. Ensures consistent timestamps.
+6. Works with Syslog and AAA logs.
+7. Improves network monitoring accuracy.
+
+Disadvantages
+-------------
+1. Requires key management.
+2. Additional configuration required.
+3. Authentication keys must match.
+4. Time synchronization may fail if keys are misconfigured.
+5. Requires trusted NTP infrastructure.
+
+Hence what came next
+--------------------
+After securing time synchronization, administrators wanted to secure the management and data planes against excessive traffic and attacks.
+
+They needed protection for the switch CPU itself.
+
+This led to:
+
+Control Plane Policing (CoPP)
+
+which protects the switch CPU from malicious or excessive traffic.
+
+One-Shot Configuration
+======================
+
+Configure Authentication Key
+
+Switch(config)# ntp authentication-key 1 md5 Cisco123
+
+
+Enable NTP Authentication
+
+Switch(config)# ntp authenticate
+
+
+Trust the Key
+
+Switch(config)# ntp trusted-key 1
+
+
+Configure NTP Server
+
+Switch(config)# ntp server 192.168.99.100 key 1
+
+
+(Optional)
+
+Specify Source Interface
+
+Switch(config)# ntp source vlan 99
+
+Verification
+============
+
+show ntp status
+
+show ntp associations
+
+show ntp associations detail
+
+show running-config | include ntp
+
+Expected Result
+===============
+
+NTP Server:
+-----------
+192.168.99.100
+
+Authentication:
+---------------
+Enabled
+
+Trusted Key:
+------------
+Key 1
+
+Time Synchronization:
+---------------------
+Successful
+
+Unauthorized NTP Server:
+------------------------
+Rejected
+
+Log Accuracy:
+-------------
+Maintained
+
+Summary
+=======
+
+Problem:
+Attackers can provide incorrect time updates through rogue NTP servers, affecting logs and security investigations.
+
+Solution:
+Use NTP Authentication to verify trusted NTP servers before accepting time updates.
+
+Benefit:
+Protects time synchronization, Syslog records, and security event accuracy.
+
+Limitation:
+Requires proper key management and trusted NTP infrastructure.
+
+Next Practical:
+Control Plane Policing (CoPP)
