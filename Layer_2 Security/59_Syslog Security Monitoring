@@ -1,0 +1,187 @@
+Name :
+================
+Syslog Security Monitoring
+
+Why we did this
+================
+Even after implementing security controls such as:
+
+- Port Security
+- DHCP Snooping
+- DAI
+- IP Source Guard
+- SSH
+- SNMPv3
+
+administrators still need visibility into what is happening on network devices.
+
+Questions such as:
+
+- Who logged in?
+- Which port went down?
+- Was a security violation triggered?
+- Did a device reboot?
+- Was a configuration changed?
+
+cannot be answered unless logs are collected.
+
+By default, logs remain on the device and may be lost after a reboot.
+
+To provide centralized monitoring and auditing, Cisco supports Syslog.
+
+Syslog allows switches and routers to send logs to a centralized Syslog Server.
+
+What will happen
+================
+1. Device generates an event.
+2. Syslog message is created.
+3. Message is sent to the Syslog Server.
+4. Logs are stored centrally.
+5. Administrators can monitor and investigate events.
+6. Security incidents become easier to detect.
+
+Example
+
+Without Syslog
+--------------
+
+Switch
+
+Logs Stored Locally
+
+Result:
+--------
+Logs may be lost after reboot.
+
+
+With Syslog
+-----------
+
+Switch
+   |
+   |
+Syslog Server
+
+Result:
+--------
+Centralized Logging
+
+Logs Retained
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Centralized log collection.
+2. Helps security monitoring.
+3. Simplifies troubleshooting.
+4. Supports compliance requirements.
+5. Maintains historical event records.
+6. Detects security violations.
+7. Improves operational visibility.
+
+Disadvantages
+-------------
+1. Requires Syslog Server infrastructure.
+2. Generates additional network traffic.
+3. Logs must be secured and monitored.
+4. Large environments may generate many logs.
+5. Does not prevent attacks by itself.
+
+Hence what came next
+--------------------
+Administrators noticed many security events were occurring after failed login attempts.
+
+Examples:
+
+- Brute Force Attacks
+- Password Guessing
+- Unauthorized SSH Attempts
+
+They wanted to automatically detect and react to login failures.
+
+This led to:
+
+Login Security and Failed Login Blocking
+
+which protects management access against repeated authentication attempts.
+
+One-Shot Configuration
+======================
+
+Configure Syslog Server
+
+Switch(config)# logging host 192.168.99.50
+
+
+Configure Logging Severity
+
+Switch(config)# logging trap warnings
+
+
+Add Timestamp to Logs
+
+Switch(config)# service timestamps log datetime msec
+
+
+(Optional)
+
+Switch(config)# logging source-interface vlan 99
+
+
+(Optional)
+
+Switch(config)# logging facility local7
+
+Verification
+============
+
+show logging
+
+show running-config | include logging
+
+Expected Result
+===============
+
+Syslog Server:
+--------------
+192.168.99.50
+
+Security Events:
+----------------
+Logged
+
+Interface Changes:
+------------------
+Logged
+
+Login Attempts:
+---------------
+Logged
+
+Configuration Events:
+---------------------
+Logged
+
+Centralized Monitoring:
+-----------------------
+Enabled
+
+Summary
+=======
+
+Problem:
+Security and operational events are difficult to track when logs remain only on the device.
+
+Solution:
+Use Syslog to send logs to a centralized Syslog Server.
+
+Benefit:
+Improves monitoring, auditing, troubleshooting, and security visibility.
+
+Limitation:
+Syslog detects events but does not stop attacks.
+
+Next Practical:
+Login Security and Failed Login Blocking
