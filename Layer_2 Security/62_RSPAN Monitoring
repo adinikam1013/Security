@@ -1,0 +1,181 @@
+Name :
+================
+RSPAN Monitoring (Remote SPAN)
+
+Why we did this
+================
+SPAN allows traffic monitoring on a local switch.
+
+However, there is a limitation:
+
+The monitoring device must be connected to the same switch.
+
+In large networks:
+
+- Data Centers
+- Campus Networks
+- Enterprise Networks
+
+administrators cannot connect a Wireshark laptop to every switch.
+
+They needed a way to mirror traffic from one switch and analyze it on another switch.
+
+To solve this problem, Cisco introduced RSPAN (Remote Switched Port Analyzer).
+
+RSPAN sends mirrored traffic across the network using a dedicated RSPAN VLAN.
+
+What will happen
+================
+1. Source traffic is selected.
+2. Traffic is copied by the source switch.
+3. Mirrored traffic enters a dedicated RSPAN VLAN.
+4. RSPAN VLAN travels across trunk links.
+5. Destination switch receives mirrored traffic.
+6. Traffic is sent to a monitoring port.
+7. Analyzer receives packets remotely.
+
+Example
+
+Without RSPAN
+-------------
+
+Switch A ------ Switch B
+
+Traffic on Switch A
+
+Result:
+--------
+Must connect analyzer directly to Switch A.
+
+
+With RSPAN
+----------
+
+Switch A ------ Switch B
+     |              |
+ Source         Wireshark
+
+RSPAN VLAN:
+999
+
+Result:
+--------
+Traffic from Switch A can be analyzed on Switch B.
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Centralized packet monitoring.
+2. Reduces need for physical access.
+3. Supports remote troubleshooting.
+4. Useful for IDS/IPS monitoring.
+5. Supports security investigations.
+6. Works across multiple switches.
+7. Improves operational efficiency.
+
+Disadvantages
+-------------
+1. Consumes bandwidth on trunk links.
+2. Requires dedicated RSPAN VLAN.
+3. More complex than local SPAN.
+4. High traffic volumes may impact monitoring.
+5. Not an attack prevention mechanism.
+
+Hence what came next
+--------------------
+As networks became larger, administrators wanted packet captures from anywhere in the network, even across Layer 3 boundaries.
+
+RSPAN works only within Layer 2 domains.
+
+This led to:
+
+ERSPAN (Encapsulated Remote SPAN)
+
+which transports mirrored traffic over IP networks using GRE tunnels.
+
+One-Shot Configuration
+======================
+
+Create RSPAN VLAN
+
+Switch(config)# vlan 999
+Switch(config-vlan)# remote-span
+
+
+Source Switch
+
+Switch(config)# monitor session 1 source interface fa0/1
+
+Switch(config)# monitor session 1 destination remote vlan 999
+
+
+Intermediate Switches
+
+Ensure VLAN 999 is allowed on trunk links.
+
+Switch(config)# interface g0/1
+Switch(config-if)# switchport mode trunk
+Switch(config-if)# switchport trunk allowed vlan add 999
+
+
+Destination Switch
+
+Switch(config)# monitor session 1 source remote vlan 999
+
+Switch(config)# monitor session 1 destination interface fa0/24
+
+Verification
+============
+
+show monitor session 1
+
+show vlan remote-span
+
+show interfaces trunk
+
+Expected Result
+===============
+
+Source Port:
+------------
+Fa0/1
+
+RSPAN VLAN:
+-----------
+999
+
+Destination Port:
+-----------------
+Fa0/24
+
+Traffic:
+---------
+Mirrored Across Multiple Switches
+
+Wireshark:
+----------
+Receives Remote Traffic
+
+Security Monitoring:
+--------------------
+Centralized
+
+Summary
+=======
+
+Problem:
+SPAN can monitor traffic only on the local switch.
+
+Solution:
+Use RSPAN to transport mirrored traffic across switches using a dedicated RSPAN VLAN.
+
+Benefit:
+Enables centralized traffic analysis and remote troubleshooting.
+
+Limitation:
+Limited to Layer 2 domains and requires an RSPAN VLAN.
+
+Next Practical:
+ERSPAN (Encapsulated Remote SPAN)
