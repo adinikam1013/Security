@@ -1,0 +1,169 @@
+Name :
+================
+CDP Disable
+
+Why we did this
+================
+Cisco devices use CDP (Cisco Discovery Protocol) to automatically discover neighboring Cisco devices.
+
+CDP shares information such as:
+
+- Device Name
+- IP Address
+- IOS Version
+- Platform Information
+- Interface Details
+- VLAN Information
+
+While useful for troubleshooting, CDP can provide valuable information to attackers.
+
+An attacker connected to the network may learn:
+
+- Network Topology
+- Device Types
+- Management IP Addresses
+- Software Versions
+
+This information can be used for reconnaissance and future attacks.
+
+To reduce information disclosure, administrators disable CDP where it is not required.
+
+What will happen
+================
+1. CDP advertisements stop being sent.
+2. Neighbor information is no longer shared.
+3. Attackers cannot easily discover Cisco device details.
+4. Network reconnaissance becomes more difficult.
+5. Attack surface is reduced.
+
+Example
+
+Before
+------
+
+Switch ----- Attacker
+
+CDP Enabled
+
+Attacker Learns:
+---------------
+Switch Name
+Management IP
+IOS Version
+
+Result:
+--------
+Information Exposure
+
+
+After
+-----
+
+Switch ----- Attacker
+
+CDP Disabled
+
+Result:
+--------
+No CDP Information Available
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Reduces information disclosure.
+2. Hides network topology details.
+3. Protects management IP information.
+4. Reduces reconnaissance opportunities.
+5. Improves device security.
+6. Easy to implement.
+7. Security best practice on untrusted ports.
+
+Disadvantages
+-------------
+1. Troubleshooting becomes harder.
+2. Neighbor discovery information is unavailable.
+3. Auto-discovery tools may stop working.
+4. Can impact operational visibility.
+5. May not be suitable on all network links.
+
+Hence what came next
+--------------------
+Even with CDP disabled, devices may still reveal information using:
+
+- LLDP (Link Layer Discovery Protocol)
+
+LLDP is a vendor-neutral discovery protocol and can expose similar information.
+
+Administrators therefore also consider:
+
+LLDP Security / LLDP Disable
+
+to further reduce information disclosure.
+
+One-Shot Configuration
+======================
+
+Disable CDP Globally
+
+Switch(config)# no cdp run
+
+
+OR
+
+
+Disable CDP on Specific Interface
+
+Switch(config)# interface fa0/1
+Switch(config-if)# no cdp enable
+
+Verification
+============
+
+show cdp
+
+show cdp neighbors
+
+show cdp interface
+
+Expected Result
+===============
+
+CDP:
+----
+Disabled
+
+Neighbor Discovery:
+-------------------
+Stopped
+
+Information Disclosure:
+-----------------------
+Reduced
+
+Network Reconnaissance:
+-----------------------
+More Difficult
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+CDP broadcasts network and device information that can assist attackers during reconnaissance.
+
+Solution:
+Disable CDP globally or on untrusted interfaces.
+
+Benefit:
+Reduces information disclosure and protects network infrastructure details.
+
+Limitation:
+Reduces troubleshooting and neighbor discovery visibility.
+
+Next Practical:
+LLDP Security
