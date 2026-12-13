@@ -1,0 +1,172 @@
+Name :
+================
+ERSPAN Monitoring (Encapsulated Remote SPAN)
+
+Why we did this
+================
+RSPAN allows mirrored traffic to be sent between switches using an RSPAN VLAN.
+
+However, RSPAN has a limitation:
+
+- Works only in Layer 2 domains
+- Requires dedicated RSPAN VLANs
+- Cannot easily cross routed networks
+
+Large enterprises often need to monitor traffic from:
+
+- Remote Branches
+- Data Centers
+- Campus Networks
+- Different IP Subnets
+
+Administrators needed a solution that could transport mirrored traffic across Layer 3 networks.
+
+To solve this problem, Cisco introduced ERSPAN.
+
+ERSPAN encapsulates mirrored traffic inside GRE packets and transports it across an IP network.
+
+What will happen
+================
+1. Source traffic is selected.
+2. Switch copies the traffic.
+3. Traffic is encapsulated into GRE packets.
+4. GRE traffic is transported through the IP network.
+5. Destination analyzer receives mirrored packets.
+6. Traffic can be monitored anywhere in the network.
+
+Example
+
+Without ERSPAN
+--------------
+
+Branch Switch ---- WAN ---- Data Center
+
+Traffic at Branch
+
+Result:
+--------
+Cannot monitor remotely using SPAN.
+
+
+With ERSPAN
+-----------
+
+Branch Switch
+      |
+      |
+GRE Tunnel
+      |
+      |
+Data Center Analyzer
+
+Result:
+--------
+Remote traffic monitoring across Layer 3 network.
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Works across Layer 3 networks.
+2. No dedicated RSPAN VLAN required.
+3. Centralized monitoring.
+4. Supports large enterprise environments.
+5. Useful for SOC and IDS deployments.
+6. Enables remote troubleshooting.
+7. Highly scalable.
+
+Disadvantages
+-------------
+1. Additional GRE overhead.
+2. Consumes network bandwidth.
+3. More complex configuration.
+4. Requires ERSPAN-capable devices.
+5. Not a prevention technology.
+
+Hence what came next
+--------------------
+After improving traffic visibility, administrators wanted stronger control over who could access the network itself.
+
+Instead of just monitoring devices, they wanted to authenticate users before granting network access.
+
+This led to:
+
+802.1X Port-Based Authentication
+
+which verifies a user or device before allowing access to the network.
+
+One-Shot Configuration
+======================
+
+ERSPAN Source
+
+Switch(config)# monitor session 1 type erspan-source
+
+Switch(config-mon-erspan-src)# source interface fa0/1
+
+Switch(config-mon-erspan-src)# destination
+
+Switch(config-mon-erspan-src-dst)# erspan-id 100
+
+Switch(config-mon-erspan-src-dst)# ip address 192.168.99.100
+
+
+ERSPAN Destination
+
+Switch(config)# monitor session 1 type erspan-destination
+
+Switch(config-mon-erspan-dst)# destination interface fa0/24
+
+
+Verification
+============
+
+show monitor session 1
+
+show monitor session all
+
+Expected Result
+===============
+
+Source Port:
+------------
+Fa0/1
+
+ERSPAN ID:
+----------
+100
+
+Destination IP:
+---------------
+192.168.99.100
+
+Traffic:
+---------
+Encapsulated Using GRE
+
+Monitoring:
+-----------
+Remote and Centralized
+
+Security Monitoring:
+--------------------
+Enhanced
+
+Summary
+=======
+
+Problem:
+RSPAN is limited to Layer 2 networks and requires dedicated RSPAN VLANs.
+
+Solution:
+Use ERSPAN to encapsulate mirrored traffic inside GRE packets and transport it across IP networks.
+
+Benefit:
+Provides scalable remote packet monitoring across Layer 3 environments.
+
+Limitation:
+Consumes bandwidth and does not prevent attacks.
+
+Next Practical:
+802.1X Port-Based Authentication
