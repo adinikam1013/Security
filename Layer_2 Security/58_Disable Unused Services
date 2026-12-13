@@ -1,0 +1,214 @@
+Name :
+================
+Disable Unused Services
+
+Why we did this
+================
+Switches and routers run many services by default.
+
+Some of these services may not be required in the network.
+
+Examples:
+
+- HTTP Server
+- HTTPS Server
+- CDP
+- BOOTP
+- Finger
+- TCP Small Servers
+- UDP Small Servers
+- PAD
+
+Every enabled service increases the attack surface.
+
+An attacker may exploit unnecessary services to:
+
+- Gather network information
+- Launch attacks
+- Consume resources
+- Gain unauthorized access
+
+To improve security, administrators disable services that are not needed.
+
+This follows the Principle of Least Functionality:
+
+"If you don't need it, disable it."
+
+What will happen
+================
+1. Unused services are identified.
+2. Unnecessary services are disabled.
+3. Fewer ports remain open.
+4. Attack surface is reduced.
+5. Device security improves.
+6. Resource utilization decreases.
+
+Example
+
+Before
+------
+
+Switch Running:
+
+HTTP
+HTTPS
+CDP
+Finger
+BOOTP
+
+Result:
+--------
+More attack opportunities
+
+
+After
+-----
+
+Switch Running:
+
+SSH
+SNMPv3
+
+Only Required Services
+
+Result:
+--------
+Reduced Attack Surface
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Reduces attack surface.
+2. Improves device security.
+3. Conserves device resources.
+4. Limits reconnaissance opportunities.
+5. Supports compliance requirements.
+6. Simple to implement.
+7. Security best practice.
+
+Disadvantages
+-------------
+1. Must understand service dependencies.
+2. Incorrectly disabling services may affect operations.
+3. Documentation is required.
+4. Some troubleshooting tools may be unavailable.
+5. Requires periodic review.
+
+Hence what came next
+--------------------
+Even after disabling unnecessary services, network devices still generate security and operational events.
+
+Administrators need centralized visibility to monitor:
+
+- Login Attempts
+- Security Violations
+- Interface State Changes
+- System Events
+
+This led to:
+
+Syslog Security
+
+which centralizes device logs for monitoring and incident investigations.
+
+One-Shot Configuration
+======================
+
+Disable HTTP
+
+Switch(config)# no ip http server
+
+
+Disable HTTPS (if not required)
+
+Switch(config)# no ip http secure-server
+
+
+Disable CDP (Optional)
+
+Switch(config)# no cdp run
+
+
+Disable BOOTP Server
+
+Switch(config)# no ip bootp server
+
+
+Disable Finger Service
+
+Switch(config)# no service finger
+
+
+Disable TCP Small Services
+
+Switch(config)# no service tcp-small-servers
+
+
+Disable UDP Small Services
+
+Switch(config)# no service udp-small-servers
+
+
+Disable PAD
+
+Switch(config)# no service pad
+
+
+Keep Secure Services Enabled
+
+Switch(config)# ip ssh version 2
+
+Verification
+============
+
+show running-config
+
+show ip ssh
+
+show cdp
+
+show control-plane host open-ports
+
+Expected Result
+===============
+
+Unused Services:
+----------------
+Disabled
+
+Required Services:
+------------------
+SSH
+SNMPv3
+
+Open Ports:
+-----------
+Reduced
+
+Attack Surface:
+---------------
+Minimized
+
+Device Security:
+----------------
+Improved
+
+Summary
+=======
+
+Problem:
+Unused services can provide attackers with additional attack vectors.
+
+Solution:
+Disable unnecessary services and keep only required management services active.
+
+Benefit:
+Reduces attack surface and strengthens network device security.
+
+Limitation:
+Security monitoring is still required.
+
+Next Practical:
+Syslog Security
