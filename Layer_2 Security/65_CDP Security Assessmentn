@@ -1,0 +1,186 @@
+Name :
+================
+CDP Security Assessment
+
+Why we did this
+================
+CDP (Cisco Discovery Protocol) is useful for:
+
+- Network Discovery
+- Troubleshooting
+- Neighbor Identification
+
+However, CDP also reveals sensitive information such as:
+
+- Device Name
+- Management IP Address
+- IOS Version
+- Platform Model
+- Interface Information
+- VLAN Information
+
+Before disabling CDP, administrators often perform a security assessment to determine:
+
+- Where CDP is enabled
+- Which devices are exchanging CDP information
+- Whether sensitive information is being exposed
+- Which interfaces should have CDP disabled
+
+This process is known as a CDP Security Assessment.
+
+What will happen
+================
+1. CDP information is collected.
+2. Neighbor devices are identified.
+3. Exposed information is reviewed.
+4. Risk is evaluated.
+5. Untrusted interfaces are identified.
+6. CDP hardening recommendations are applied.
+
+Example
+
+CDP Enabled
+-----------
+
+Switch A ----- User Port
+
+Attacker runs discovery tools.
+
+CDP Reveals:
+
+- Switch Name
+- IOS Version
+- IP Address
+
+Result:
+--------
+Information Disclosure
+
+
+After Assessment
+----------------
+
+Trusted Links:
+--------------
+CDP Allowed
+
+User Facing Ports:
+------------------
+CDP Disabled
+
+Result:
+--------
+Reduced Exposure
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Identifies information leakage.
+2. Maps Cisco neighbor relationships.
+3. Helps security audits.
+4. Identifies unnecessary CDP usage.
+5. Improves hardening efforts.
+6. Reduces reconnaissance opportunities.
+7. Supports security compliance.
+
+Disadvantages
+-------------
+1. Requires manual review.
+2. Large networks generate significant information.
+3. Discovery data may change frequently.
+4. Does not prevent attacks by itself.
+5. Requires follow-up hardening actions.
+
+Hence what came next
+--------------------
+After reviewing CDP exposure, administrators realized that similar information could also be exposed through:
+
+- LLDP (Link Layer Discovery Protocol)
+
+Since LLDP is vendor-neutral and widely enabled in multi-vendor networks, it also requires security review and hardening.
+
+This led to:
+
+LLDP Security Assessment
+
+for identifying and reducing information disclosure through LLDP.
+
+One-Shot Configuration
+======================
+
+Discover CDP Neighbors
+
+Switch# show cdp neighbors
+
+
+View Detailed Information
+
+Switch# show cdp neighbors detail
+
+
+Check CDP Status
+
+Switch# show cdp interface
+
+
+(Optional)
+
+Review Management IP Exposure
+
+Switch# show cdp entry *
+
+Verification
+============
+
+show cdp neighbors
+
+show cdp neighbors detail
+
+show cdp interface
+
+Expected Result
+===============
+
+Neighbor Devices:
+-----------------
+Identified
+
+Management IPs:
+---------------
+Visible
+
+IOS Versions:
+-------------
+Visible
+
+Platform Information:
+---------------------
+Visible
+
+Risk Assessment:
+----------------
+Completed
+
+Hardening Opportunities:
+------------------------
+Identified
+
+Summary
+=======
+
+Problem:
+CDP may expose valuable network information that can assist attackers during reconnaissance.
+
+Solution:
+Perform a CDP Security Assessment to identify where CDP is enabled and what information is being exposed.
+
+Benefit:
+Helps reduce information disclosure and improves network hardening decisions.
+
+Limitation:
+Assessment alone does not secure the network; corrective actions are required.
+
+Next Practical:
+LLDP Security Assessment
