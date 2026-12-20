@@ -1,0 +1,194 @@
+Name :
+================
+Guest VLAN Configuration
+
+Why we did this
+================
+802.1X provides authentication before allowing devices onto the network.
+
+However, not all devices support 802.1X authentication.
+
+Examples:
+
+- Guest Laptops
+- Personal Devices
+- Contractor Devices
+- Legacy Printers
+- IoT Devices
+
+Without special handling, these devices may be denied network access completely.
+
+Organizations wanted a way to provide limited access for unauthenticated devices.
+
+To solve this problem, Cisco introduced Guest VLAN.
+
+A Guest VLAN allows devices that fail or do not perform 802.1X authentication to be placed into a restricted VLAN.
+
+What will happen
+================
+1. Device connects to the switch.
+2. Switch attempts 802.1X authentication.
+3. Authentication fails or no response is received.
+4. Device is automatically placed into Guest VLAN.
+5. Limited network access is provided.
+6. Internal resources remain protected.
+
+Example
+
+Normal User
+-----------
+
+PC
+ |
+802.1X Authentication
+ |
+Success
+
+Result:
+--------
+Assigned to Corporate VLAN
+
+
+Guest User
+----------
+
+Laptop
+   |
+802.1X Authentication
+   |
+No Response
+
+Result:
+--------
+Assigned to Guest VLAN
+
+Internet Access Only
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Supports non-802.1X devices.
+2. Provides controlled guest access.
+3. Protects internal resources.
+4. Improves user experience.
+5. Reduces manual intervention.
+6. Useful for visitors and contractors.
+7. Supports network segmentation.
+
+Disadvantages
+-------------
+1. Requires proper Guest VLAN design.
+2. Guest users still consume network resources.
+3. Additional VLAN management required.
+4. ACLs are usually required for restriction.
+5. Not a replacement for full authentication.
+
+Hence what came next
+--------------------
+Even with Guest VLANs, administrators wanted stronger endpoint verification.
+
+Simply checking usernames was not enough.
+
+They also wanted to verify:
+
+- Device Compliance
+- Antivirus Status
+- Security Policies
+- Endpoint Health
+
+This led to:
+
+Network Access Control (NAC)
+
+which evaluates device security posture before granting network access.
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Enable 802.1X
+
+Switch(config)# dot1x system-auth-control
+
+
+Configure Access Interface
+
+Switch(config)# interface fa0/1
+
+Switch(config-if)# switchport mode access
+
+Switch(config-if)# authentication port-control auto
+
+Switch(config-if)# dot1x pae authenticator
+
+
+Configure Guest VLAN
+
+Switch(config-if)# authentication event no-response action authorize vlan 999
+
+
+Create Guest VLAN
+
+Switch(config)# vlan 999
+
+Switch(config-vlan)# name GUEST_VLAN
+
+Verification
+============
+
+show authentication sessions
+
+show dot1x interface fa0/1 details
+
+show vlan brief
+
+Expected Result
+===============
+
+Authenticated User:
+-------------------
+Corporate VLAN Assigned
+
+Unauthenticated User:
+---------------------
+Guest VLAN Assigned
+
+Guest Access:
+-------------
+Limited
+
+Internal Network:
+-----------------
+Protected
+
+Network Segmentation:
+---------------------
+Maintained
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+Some devices cannot perform 802.1X authentication but still require limited network access.
+
+Solution:
+Configure a Guest VLAN for devices that fail or do not respond to 802.1X authentication.
+
+Benefit:
+Provides controlled access while protecting internal resources.
+
+Limitation:
+Guest devices are not fully authenticated.
+
+Next Practical:
+Network Access Control (NAC)
