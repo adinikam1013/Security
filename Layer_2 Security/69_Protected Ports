@@ -1,0 +1,182 @@
+Name :
+================
+Protected Ports
+
+Why we did this
+================
+In a normal VLAN, all devices connected to the same VLAN can communicate with each other.
+
+Example:
+
+PC1 ----\
+PC2 ----- VLAN 10
+PC3 ----/
+
+Result:
+--------
+All devices can communicate.
+
+This creates a security risk because:
+
+- Malware can spread between hosts.
+- Users can scan other devices.
+- Lateral movement becomes possible.
+- Sensitive devices may be exposed.
+
+Cisco provides Protected Ports to isolate devices connected to specific switch ports.
+
+A Protected Port cannot communicate directly with another Protected Port on the same switch.
+
+However, communication through uplinks, routers, or gateways is still allowed.
+
+What will happen
+================
+1. User ports are marked as Protected.
+2. Protected ports cannot exchange traffic directly.
+3. Traffic can still reach:
+   - Routers
+   - Firewalls
+   - Servers
+   - Gateways
+4. Host-to-host communication is blocked.
+5. Layer 2 security improves.
+
+Example
+
+Without Protected Ports
+-----------------------
+
+PC1 ----\
+PC2 ----- Switch
+PC3 ----/
+
+Result:
+--------
+PC1 <-> PC2
+PC1 <-> PC3
+PC2 <-> PC3
+
+All communication allowed.
+
+
+With Protected Ports
+--------------------
+
+PC1 ----\
+PC2 ----- Switch ----- Gateway
+PC3 ----/
+
+Result:
+--------
+PC1 -> PC2 = Blocked
+PC1 -> PC3 = Blocked
+PC2 -> PC3 = Blocked
+
+PC1 -> Gateway = Allowed
+PC2 -> Gateway = Allowed
+PC3 -> Gateway = Allowed
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Prevents direct host-to-host communication.
+2. Reduces lateral movement attacks.
+3. Improves security within a VLAN.
+4. Simple to configure.
+5. Useful for guest and hotel networks.
+6. Useful for shared environments.
+7. Works without creating additional VLANs.
+
+Disadvantages
+-------------
+1. Only works on the local switch.
+2. Does not authenticate users.
+3. Does not replace VLAN segmentation.
+4. Peer-to-peer applications may fail.
+5. Requires planning for resource access.
+
+Hence what came next
+--------------------
+Protected Ports isolate devices after they connect.
+
+However, administrators also wanted to verify who or what is connecting before access is granted.
+
+This led to:
+
+802.1X Port-Based Authentication
+
+which authenticates users and devices before allowing network access.
+
+One-Shot Configuration
+======================
+
+Configure Protected Port
+
+Switch(config)# interface fa0/1
+Switch(config-if)# switchport protected
+
+Switch(config)# interface fa0/2
+Switch(config-if)# switchport protected
+
+Switch(config)# interface fa0/3
+Switch(config-if)# switchport protected
+
+
+Configure Uplink Port
+
+Switch(config)# interface g0/1
+Switch(config-if)# no switchport protected
+
+Verification
+============
+
+show interfaces switchport
+
+show running-config interface fa0/1
+
+Expected Result
+===============
+
+Protected Ports:
+----------------
+Cannot Communicate With Each Other
+
+Protected Port -> Protected Port:
+---------------------------------
+Blocked
+
+Protected Port -> Gateway:
+--------------------------
+Allowed
+
+Protected Port -> Server:
+-------------------------
+Allowed
+
+Layer 2 Isolation:
+------------------
+Enabled
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+Devices in the same VLAN could communicate directly, increasing the risk of malware spread and lateral movement attacks.
+
+Solution:
+Configure Protected Ports to isolate devices connected to specific switch ports.
+
+Benefit:
+Improves Layer 2 security by blocking direct communication between protected hosts.
+
+Limitation:
+Does not authenticate users or devices and works only on the local switch.
+
+Next Practical:
+802.1X Port-Based Authentication
