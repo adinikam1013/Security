@@ -1,0 +1,184 @@
+Name :
+================
+LLDP Security
+
+Why we did this
+================
+CDP is a Cisco proprietary protocol used for neighbor discovery.
+
+However, many networks contain devices from multiple vendors such as:
+
+- Cisco
+- Juniper
+- HP
+- Aruba
+- Dell
+
+To support multi-vendor environments, LLDP (Link Layer Discovery Protocol) was created.
+
+LLDP is an IEEE standard protocol that allows devices to advertise information such as:
+
+- Device Name
+- IP Address
+- Port Information
+- System Description
+- Capabilities
+
+While useful for troubleshooting, LLDP can expose important network information to attackers.
+
+An attacker connected to the network may learn:
+
+- Device identities
+- Network topology
+- Management addresses
+- Interface information
+
+To reduce information disclosure, administrators secure or disable LLDP where it is not required.
+
+What will happen
+================
+1. LLDP advertisements are reviewed.
+2. Sensitive information exposure is identified.
+3. LLDP is restricted or disabled on untrusted ports.
+4. Reconnaissance opportunities are reduced.
+5. Network information leakage is minimized.
+
+Example
+
+Before
+------
+
+Switch ----- Attacker
+
+LLDP Enabled
+
+Attacker Learns:
+---------------
+Device Name
+Management IP
+Port Information
+
+Result:
+--------
+Information Disclosure
+
+
+After
+-----
+
+Switch ----- Attacker
+
+LLDP Disabled
+
+Result:
+--------
+No LLDP Information Available
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Reduces information disclosure.
+2. Hides network topology details.
+3. Protects management information.
+4. Reduces reconnaissance opportunities.
+5. Improves device security.
+6. Easy to implement.
+7. Security best practice on untrusted ports.
+
+Disadvantages
+-------------
+1. Reduces neighbor visibility.
+2. Makes troubleshooting harder.
+3. Auto-discovery tools may not function.
+4. Requires careful planning.
+5. May not be suitable on all interfaces.
+
+Hence what came next
+--------------------
+Even after disabling unnecessary discovery protocols, attackers could still attempt to connect unauthorized devices to switch ports.
+
+Administrators needed a way to verify who or what was connecting before granting network access.
+
+This led to:
+
+802.1X Port-Based Authentication
+
+which authenticates users and devices before allowing network access.
+
+One-Shot Configuration
+======================
+
+Disable LLDP Globally
+
+Switch(config)# no lldp run
+
+
+OR
+
+
+Disable LLDP on Specific Interface
+
+Switch(config)# interface fa0/1
+Switch(config-if)# no lldp transmit
+Switch(config-if)# no lldp receive
+
+
+(Optional)
+
+Enable LLDP Only on Trusted Links
+
+Switch(config)# interface g0/1
+Switch(config-if)# lldp transmit
+Switch(config-if)# lldp receive
+
+Verification
+============
+
+show lldp
+
+show lldp neighbors
+
+show lldp interface
+
+Expected Result
+===============
+
+LLDP:
+-----
+Disabled on User Ports
+
+Neighbor Information:
+---------------------
+Hidden from Untrusted Devices
+
+Management Information:
+-----------------------
+Protected
+
+Network Reconnaissance:
+-----------------------
+Reduced
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+LLDP may expose device and network information to unauthorized users.
+
+Solution:
+Disable or restrict LLDP on untrusted interfaces.
+
+Benefit:
+Reduces information disclosure and improves network security.
+
+Limitation:
+Reduces automatic neighbor discovery and troubleshooting visibility.
+
+Next Practical:
+802.1X Port-Based Authentication
