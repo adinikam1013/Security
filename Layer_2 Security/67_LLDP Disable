@@ -1,0 +1,179 @@
+Name :
+================
+LLDP Disable
+
+Why we did this
+================
+LLDP (Link Layer Discovery Protocol) is an IEEE-standard neighbor discovery protocol used by network devices to advertise information such as:
+
+- Device Name
+- Management IP Address
+- Port ID
+- System Capabilities
+- Platform Information
+
+LLDP is very useful for:
+
+- Network Discovery
+- Troubleshooting
+- Topology Mapping
+
+However, attackers can use LLDP information for reconnaissance.
+
+An attacker connected to a switch port may learn:
+
+- Network Topology
+- Device Roles
+- Management Addresses
+- Connected Infrastructure
+
+This information can help attackers plan future attacks.
+
+To reduce information disclosure, administrators disable LLDP on ports where it is not required.
+
+What will happen
+================
+1. LLDP advertisements stop being sent.
+2. LLDP advertisements are no longer received.
+3. Neighbor information is hidden.
+4. Attackers have less visibility into the network.
+5. Reconnaissance becomes more difficult.
+6. Network attack surface is reduced.
+
+Example
+
+Before
+------
+
+Switch ---- User Device
+
+LLDP Enabled
+
+Information Exposed:
+
+- Switch Name
+- Port Information
+- Management IP
+
+Result:
+--------
+Information Leakage
+
+
+After
+-----
+
+Switch ---- User Device
+
+LLDP Disabled
+
+Result:
+--------
+No LLDP Information Available
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Reduces information disclosure.
+2. Protects network topology information.
+3. Protects management addresses.
+4. Reduces reconnaissance opportunities.
+5. Improves device hardening.
+6. Easy to implement.
+7. Recommended on untrusted ports.
+
+Disadvantages
+-------------
+1. Reduces troubleshooting visibility.
+2. Auto-discovery tools may not work.
+3. Neighbor information becomes unavailable.
+4. Additional documentation may be required.
+5. May not be suitable on all interfaces.
+
+Hence what came next
+--------------------
+Even after disabling CDP and LLDP, unauthorized devices can still physically connect to switch ports.
+
+Administrators needed a way to verify users and devices before allowing network access.
+
+This led to:
+
+802.1X Port-Based Authentication
+
+which authenticates users and devices before granting network connectivity.
+
+One-Shot Configuration
+======================
+
+Disable LLDP Globally
+
+Switch(config)# no lldp run
+
+
+OR
+
+
+Disable LLDP on Specific Interface
+
+Switch(config)# interface fa0/1
+Switch(config-if)# no lldp transmit
+Switch(config-if)# no lldp receive
+
+
+Disable LLDP on Multiple User Ports
+
+Switch(config)# interface range fa0/1-24
+Switch(config-if-range)# no lldp transmit
+Switch(config-if-range)# no lldp receive
+
+Verification
+============
+
+show lldp
+
+show lldp neighbors
+
+show lldp interface
+
+Expected Result
+===============
+
+LLDP:
+-----
+Disabled
+
+Neighbor Discovery:
+-------------------
+Stopped
+
+Management Information:
+-----------------------
+Hidden
+
+Network Topology Exposure:
+--------------------------
+Reduced
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+LLDP advertisements can reveal network topology and device information to unauthorized users.
+
+Solution:
+Disable LLDP globally or on untrusted interfaces.
+
+Benefit:
+Reduces information leakage and reconnaissance opportunities.
+
+Limitation:
+Neighbor discovery and troubleshooting visibility are reduced.
+
+Next Practical:
+802.1X Port-Based Authentication
