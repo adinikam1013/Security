@@ -1,0 +1,185 @@
+Name :
+================
+Port Isolation
+
+Why we did this
+================
+In a traditional VLAN, all devices within the same VLAN can communicate with each other.
+
+Example:
+
+PC1 ----\
+PC2 ----- VLAN 10
+PC3 ----/
+
+Result:
+--------
+PC1 can talk to PC2
+PC1 can talk to PC3
+PC2 can talk to PC3
+
+This is not always desirable.
+
+Examples:
+
+- Hotel Networks
+- Guest WiFi Networks
+- ISP Networks
+- Shared Office Networks
+- Public Access Networks
+
+Users should access:
+
+- Internet
+- Gateway
+- Servers
+
+But should NOT access other users.
+
+To solve this problem, Cisco provides Port Isolation.
+
+Port Isolation prevents direct communication between isolated ports while still allowing communication with uplink or gateway ports.
+
+What will happen
+================
+1. User ports are configured as isolated.
+2. Devices cannot communicate with each other.
+3. Devices can communicate with the gateway/uplink.
+4. Lateral movement is prevented.
+5. Security improves inside the same VLAN.
+
+Example
+
+Without Port Isolation
+----------------------
+
+PC1 ----\
+PC2 ----- VLAN 10
+PC3 ----/
+
+Result:
+--------
+All Devices Can Communicate
+
+
+With Port Isolation
+-------------------
+
+PC1 ----\
+PC2 ----- Switch ----- Gateway
+PC3 ----/
+
+PC1 -> PC2 = Blocked
+PC1 -> PC3 = Blocked
+PC2 -> PC3 = Blocked
+
+PC1 -> Gateway = Allowed
+PC2 -> Gateway = Allowed
+PC3 -> Gateway = Allowed
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Prevents user-to-user communication.
+2. Reduces lateral movement attacks.
+3. Improves guest network security.
+4. Easy to deploy.
+5. Works within the same VLAN.
+6. Useful for public access environments.
+7. Protects shared network users.
+
+Disadvantages
+-------------
+1. Devices cannot directly share resources.
+2. Additional planning required.
+3. May affect peer-to-peer applications.
+4. Troubleshooting can become more complex.
+5. Not a replacement for VLAN segmentation.
+
+Hence what came next
+--------------------
+Even after isolating ports, administrators wanted stronger identity-based access control.
+
+Instead of simply allowing any device to connect, they wanted to verify:
+
+- User Identity
+- Device Identity
+
+before granting access.
+
+This led to:
+
+802.1X Port-Based Authentication
+
+which authenticates users and devices before network access is granted.
+
+One-Shot Configuration
+======================
+
+Enable Protected Port
+
+Switch(config)# interface fa0/1
+Switch(config-if)# switchport protected
+
+Switch(config)# interface fa0/2
+Switch(config-if)# switchport protected
+
+Switch(config)# interface fa0/3
+Switch(config-if)# switchport protected
+
+
+Uplink/Gateway Port
+(Not Protected)
+
+Switch(config)# interface g0/1
+Switch(config-if)# no switchport protected
+
+Verification
+============
+
+show interfaces switchport
+
+show running-config interface fa0/1
+
+Expected Result
+===============
+
+Protected Ports:
+----------------
+Cannot Communicate With Each Other
+
+Protected Port -> Gateway:
+---------------------------
+Allowed
+
+Protected Port -> Server:
+--------------------------
+Allowed (via uplink)
+
+Lateral Movement:
+-----------------
+Reduced
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+Devices within the same VLAN can communicate freely, creating security risks.
+
+Solution:
+Use Port Isolation (Protected Ports) to block communication between user ports.
+
+Benefit:
+Improves security by preventing direct device-to-device communication while allowing access to shared resources.
+
+Limitation:
+Does not authenticate users or devices.
+
+Next Practical:
+802.1X Port-Based Authentication
