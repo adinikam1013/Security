@@ -1,0 +1,232 @@
+Name :
+================
+802.1X Authentication
+
+Why we did this
+================
+Traditional switch ports allow devices to connect as soon as the cable is plugged in.
+
+This creates a security risk because:
+
+- Unauthorized Users Can Connect
+- Rogue Devices Can Access the Network
+- Malware-Infected Systems Can Join
+- Network Policies Cannot Be Enforced
+
+Administrators needed a mechanism to verify the identity of a user or device before granting network access.
+
+To solve this problem, IEEE introduced:
+
+802.1X Port-Based Network Access Control
+
+802.1X requires authentication before a switch port allows normal network communication.
+
+What will happen
+================
+1. Device connects to the switch.
+2. Switch keeps the port in an unauthorized state.
+3. Device sends authentication credentials.
+4. Switch forwards credentials to the RADIUS Server.
+5. RADIUS validates the user/device.
+6. If authentication succeeds:
+   - Port becomes authorized.
+   - Network access is granted.
+7. If authentication fails:
+   - Access is denied.
+   - Device may be placed into a Guest VLAN.
+
+Components of 802.1X
+====================
+
+Supplicant
+-----------
+The Client Device
+
+Examples:
+- Laptop
+- PC
+- Phone
+
+Authenticator
+-------------
+The Switch
+
+Examples:
+- Cisco Switch
+- Access Switch
+
+Authentication Server
+---------------------
+Usually a RADIUS Server
+
+Examples:
+- Cisco ISE
+- Microsoft NPS
+- FreeRADIUS
+
+
+Example
+
+Without 802.1X
+--------------
+
+Laptop
+   |
+Switch
+   |
+Network
+
+Result:
+--------
+Immediate Access
+
+
+With 802.1X
+-----------
+
+Laptop
+   |
+Switch
+   |
+RADIUS Server
+
+Authentication Required
+
+Result:
+--------
+Access Granted Only After Successful Authentication
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Prevents unauthorized network access.
+2. Verifies users and devices.
+3. Integrates with RADIUS.
+4. Supports Dynamic VLAN Assignment.
+5. Supports Guest VLANs.
+6. Improves compliance and security.
+7. Foundation of Network Access Control (NAC).
+
+Disadvantages
+-------------
+1. Requires RADIUS Server.
+2. More complex to deploy.
+3. Legacy devices may not support 802.1X.
+4. Additional troubleshooting may be required.
+5. Requires certificate or credential management.
+
+Hence what came next
+--------------------
+802.1X verifies identity.
+
+However, organizations also wanted to verify device health before granting access.
+
+Examples:
+
+- Antivirus Installed?
+- OS Patched?
+- Security Policies Applied?
+
+This led to:
+
+Network Access Control (NAC)
+
+which validates endpoint compliance and security posture before granting network access.
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Configure RADIUS Server
+
+Switch(config)# radius server ISE
+Switch(config-radius-server)# address ipv4 192.168.99.10 auth-port 1812 acct-port 1813
+Switch(config-radius-server)# key Cisco123
+
+
+Configure AAA
+
+Switch(config)# aaa authentication dot1x default group radius
+
+
+Enable 802.1X Globally
+
+Switch(config)# dot1x system-auth-control
+
+
+Configure Access Port
+
+Switch(config)# interface fa0/1
+
+Switch(config-if)# switchport mode access
+
+Switch(config-if)# authentication port-control auto
+
+Switch(config-if)# dot1x pae authenticator
+
+
+(Optional Guest VLAN)
+
+Switch(config-if)# authentication event no-response action authorize vlan 999
+
+Verification
+============
+
+show authentication sessions
+
+show dot1x interface fa0/1 details
+
+show aaa servers
+
+show radius statistics
+
+Expected Result
+===============
+
+Authorized User:
+----------------
+Access Granted
+
+Unauthorized User:
+------------------
+Access Denied
+
+Authenticated Device:
+---------------------
+Network Access Allowed
+
+Guest Device:
+-------------
+Placed In Guest VLAN
+
+RADIUS Authentication:
+-----------------------
+Successful
+
+Security:
+---------
+Strong Access Control
+
+Summary
+=======
+
+Problem:
+Anyone connecting to a switch port could gain network access.
+
+Solution:
+Use 802.1X Authentication to verify users and devices before granting access.
+
+Benefit:
+Provides identity-based network access control and integrates with RADIUS for centralized authentication.
+
+Limitation:
+Requires a RADIUS infrastructure and compatible endpoints.
+
+Next Practical:
+Network Access Control (NAC)
