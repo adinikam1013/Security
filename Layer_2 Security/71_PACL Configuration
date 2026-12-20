@@ -1,0 +1,186 @@
+Name :
+================
+PACL Configuration (Port Access Control List)
+
+Why we did this
+================
+Standard ACLs are commonly used to control traffic at Layer 3.
+
+However, administrators sometimes want to control traffic entering a specific switch port regardless of the VLAN.
+
+Example:
+
+PC1 ------ Fa0/1 ------ Switch
+
+Requirements:
+
+- Allow HTTP
+- Allow HTTPS
+- Block Telnet
+- Block Specific IP Addresses
+
+Applying a VLAN-wide policy using VACLs may impact all devices in the VLAN.
+
+Administrators needed a way to filter traffic on a specific port.
+
+To solve this problem, Cisco introduced PACLs.
+
+PACL stands for:
+
+Port Access Control List
+
+A PACL filters traffic entering a Layer 2 switch port.
+
+What will happen
+================
+1. Traffic enters a switch port.
+2. PACL examines the packet.
+3. Matching traffic is permitted or denied.
+4. Unauthorized traffic is blocked.
+5. Security policies are enforced per interface.
+
+Example
+
+Without PACL
+------------
+
+PC1 ------ Fa0/1 ------ Switch
+
+Telnet:
+--------
+Allowed
+
+HTTP:
+------
+Allowed
+
+Result:
+--------
+No Traffic Restrictions
+
+
+With PACL
+---------
+
+PACL Rule:
+
+Block Telnet
+
+PC1 ------ Fa0/1 ------ Switch
+
+Telnet:
+--------
+Blocked
+
+HTTP:
+------
+Allowed
+
+Result:
+--------
+Port-Level Security Applied
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Controls traffic on specific ports.
+2. Enhances access-layer security.
+3. Blocks unwanted protocols.
+4. Provides granular control.
+5. Reduces attack surface.
+6. Easy to apply to individual interfaces.
+7. Complements VACLs and RACLs.
+
+Disadvantages
+-------------
+1. Applies only to traffic entering the port.
+2. Requires ACL management.
+3. Large ACLs may increase complexity.
+4. Troubleshooting can be difficult.
+5. Not available on all switch platforms.
+
+Hence what came next
+--------------------
+PACL secures individual switch ports.
+
+However, administrators wanted users and devices to prove their identity before any traffic was allowed.
+
+Instead of filtering traffic after connection, they wanted to authenticate devices first.
+
+This led to:
+
+802.1X Port-Based Authentication
+
+which authenticates users and devices before granting network access.
+
+One-Shot Configuration
+======================
+
+Step 1 - Create ACL
+
+Switch(config)# ip access-list extended BLOCK_TELNET
+
+Switch(config-ext-nacl)# deny tcp any any eq 23
+
+Switch(config-ext-nacl)# permit ip any any
+
+
+Step 2 - Apply ACL to Interface
+
+Switch(config)# interface fa0/1
+
+Switch(config-if)# ip access-group BLOCK_TELNET in
+
+Verification
+============
+
+show access-lists
+
+show running-config interface fa0/1
+
+Expected Result
+===============
+
+Interface:
+-----------
+Fa0/1
+
+Telnet Traffic:
+---------------
+Blocked
+
+HTTP Traffic:
+-------------
+Allowed
+
+Ingress Traffic:
+----------------
+Filtered
+
+Port Security:
+--------------
+Enhanced
+
+Attack Surface:
+---------------
+Reduced
+
+Summary
+=======
+
+Problem:
+Administrators needed to control traffic entering specific switch ports without affecting the entire VLAN.
+
+Solution:
+Use PACLs (Port Access Control Lists) to filter traffic at the interface level.
+
+Benefit:
+Provides granular port-based traffic control and improves access-layer security.
+
+Limitation:
+Filters only ingress traffic on the configured port.
+
+Next Practical:
+802.1X Port-Based Authentication
