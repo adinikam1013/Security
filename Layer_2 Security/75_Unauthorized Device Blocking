@@ -1,0 +1,199 @@
+Name :
+================
+Unauthorized Device Blocking
+
+Why we did this
+================
+Even after implementing:
+
+- VLAN Security
+- Port Security
+- ACLs
+- 802.1X Authentication
+
+there is still a risk that unauthorized devices may be connected to the network.
+
+Examples:
+
+- Personal Laptops
+- Rogue PCs
+- Unauthorized Switches
+- Contractor Devices
+- Unknown IoT Devices
+
+Allowing unknown devices onto the network can lead to:
+
+- Data Theft
+- Malware Infections
+- Network Reconnaissance
+- Policy Violations
+
+Administrators needed a way to prevent unauthorized devices from gaining network access.
+
+This is known as Unauthorized Device Blocking.
+
+What will happen
+================
+1. A device connects to a switch port.
+2. The switch verifies the device.
+3. Authentication or Port Security checks occur.
+4. Authorized devices are allowed.
+5. Unauthorized devices are blocked.
+6. Security logs are generated.
+7. Network access is denied.
+
+Example
+
+Authorized Device
+-----------------
+
+Company Laptop
+MAC:
+0011.2233.4455
+
+Result:
+--------
+Access Granted
+
+
+Unauthorized Device
+-------------------
+
+Unknown Laptop
+MAC:
+AAAA.BBBB.CCCC
+
+Result:
+--------
+Access Denied
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Prevents unauthorized network access.
+2. Reduces security risks.
+3. Protects sensitive resources.
+4. Supports compliance requirements.
+5. Helps prevent rogue devices.
+6. Improves endpoint visibility.
+7. Works with 802.1X and Port Security.
+
+Disadvantages
+-------------
+1. Requires device management.
+2. May block legitimate new devices.
+3. Additional administration required.
+4. User onboarding process may be needed.
+5. Requires monitoring and maintenance.
+
+Hence what came next
+--------------------
+After blocking unauthorized devices, administrators wanted to go beyond identity checks.
+
+They wanted to verify:
+
+- Antivirus Status
+- Operating System Compliance
+- Security Patches
+- Endpoint Health
+
+before allowing network access.
+
+This led to:
+
+Network Access Control (NAC)
+
+which validates endpoint posture before granting connectivity.
+
+One-Shot Configuration
+======================
+
+Method 1 - Port Security
+
+Switch(config)# interface fa0/1
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport port-security
+
+Switch(config-if)# switchport port-security maximum 1
+
+Switch(config-if)# switchport port-security mac-address sticky
+
+Switch(config-if)# switchport port-security violation shutdown
+
+
+Method 2 - 802.1X Authentication
+
+Switch(config)# aaa new-model
+
+Switch(config)# dot1x system-auth-control
+
+Switch(config)# interface fa0/1
+
+Switch(config-if)# authentication port-control auto
+
+Switch(config-if)# dot1x pae authenticator
+
+
+(Optional)
+
+Guest VLAN for Unknown Devices
+
+Switch(config-if)# authentication event no-response action authorize vlan 999
+
+Verification
+============
+
+show port-security
+
+show port-security interface fa0/1
+
+show authentication sessions
+
+show dot1x interface fa0/1 details
+
+Expected Result
+===============
+
+Authorized Device:
+------------------
+Allowed
+
+Unknown Device:
+---------------
+Blocked
+
+Port Security Violations:
+-------------------------
+Logged
+
+802.1X Authentication:
+----------------------
+Required
+
+Network Access:
+---------------
+Controlled
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+Unauthorized devices can connect to the network and create security risks.
+
+Solution:
+Use Port Security and/or 802.1X Authentication to verify devices before granting access.
+
+Benefit:
+Prevents rogue devices from accessing network resources.
+
+Limitation:
+Does not verify device health or compliance status.
+
+Next Practical:
+Network Access Control (NAC)
