@@ -1,0 +1,180 @@
+Name :
+================
+Restricted VLAN Access
+
+Why we did this
+================
+VLANs help separate users into different network segments.
+
+Examples:
+
+VLAN 10 = Users
+VLAN 20 = Servers
+VLAN 30 = Finance
+VLAN 99 = Management
+
+Even after creating VLANs, users may still be able to reach restricted resources through Inter-VLAN Routing.
+
+Examples:
+
+- Users accessing Management VLAN
+- Guests accessing Internal Servers
+- Contractors accessing Finance Systems
+- Unauthorized access to sensitive resources
+
+Administrators needed a way to restrict which users and VLANs can access specific network resources.
+
+This is called Restricted VLAN Access.
+
+What will happen
+================
+1. User joins a VLAN.
+2. Traffic attempts to reach another VLAN.
+3. ACLs evaluate the traffic.
+4. Authorized traffic is permitted.
+5. Unauthorized traffic is denied.
+6. Sensitive VLANs remain protected.
+
+Example
+
+Without Restriction
+-------------------
+
+VLAN 10 (Users)
+
+Can Access
+
+VLAN 20 (Servers)
+VLAN 30 (Finance)
+VLAN 99 (Management)
+
+Result:
+--------
+Too Much Access
+
+
+With Restriction
+----------------
+
+VLAN 10 (Users)
+
+Can Access:
+------------
+VLAN 20 (Servers)
+
+Cannot Access:
+--------------
+VLAN 30 (Finance)
+VLAN 99 (Management)
+
+Result:
+--------
+Controlled Access
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Protects sensitive VLANs.
+2. Reduces attack surface.
+3. Prevents unauthorized access.
+4. Supports compliance requirements.
+5. Limits lateral movement.
+6. Enhances network segmentation.
+7. Improves security posture.
+
+Disadvantages
+-------------
+1. Requires ACL planning.
+2. More administration required.
+3. Misconfiguration may block valid traffic.
+4. Troubleshooting becomes more complex.
+5. Ongoing maintenance is required.
+
+Hence what came next
+--------------------
+Even after restricting VLAN access, administrators wanted identity-based access control.
+
+Instead of controlling only VLAN-to-VLAN communication, they wanted to control:
+
+- Who can connect
+- What device can connect
+- Which VLAN the user should join
+
+This led to:
+
+Dynamic VLAN Assignment
+
+where VLAN membership is assigned automatically after successful 802.1X authentication.
+
+One-Shot Configuration
+======================
+
+Example:
+Block Users VLAN from accessing Management VLAN
+
+Create ACL
+
+Switch(config)# ip access-list extended VLAN_RESTRICT
+
+Switch(config-ext-nacl)# deny ip 192.168.10.0 0.0.0.255 192.168.99.0 0.0.0.255
+
+Switch(config-ext-nacl)# permit ip any any
+
+
+Apply ACL on VLAN Interface
+
+Switch(config)# interface vlan 10
+
+Switch(config-if)# ip access-group VLAN_RESTRICT in
+
+Verification
+============
+
+show access-lists
+
+show ip interface vlan 10
+
+show running-config interface vlan 10
+
+Expected Result
+===============
+
+Users VLAN:
+-----------
+Cannot Access Management VLAN
+
+Authorized VLAN Access:
+-----------------------
+Allowed
+
+Unauthorized VLAN Access:
+-------------------------
+Blocked
+
+Sensitive Resources:
+--------------------
+Protected
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+Users could access VLANs and resources that should be restricted.
+
+Solution:
+Apply ACLs to limit communication between VLANs.
+
+Benefit:
+Protects sensitive VLANs and reduces unauthorized access.
+
+Limitation:
+Access control is based on IP rules, not user identity.
+
+Next Practical:
+Dynamic VLAN Assignment
