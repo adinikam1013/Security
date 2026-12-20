@@ -1,0 +1,200 @@
+Name :
+================
+VACL Configuration (VLAN Access Control List)
+
+Why we did this
+================
+Traditional ACLs can filter traffic:
+
+- Routed Traffic
+- Inter-VLAN Traffic
+
+However, they cannot filter traffic between devices inside the same VLAN.
+
+Example:
+
+PC1 -------- VLAN 10 -------- PC2
+
+Both devices are in the same VLAN.
+
+Result:
+--------
+Traffic never reaches the router.
+
+Therefore, a normal ACL cannot inspect or block this traffic.
+
+Administrators needed a way to filter traffic within a VLAN itself.
+
+To solve this problem, Cisco introduced VACLs.
+
+VACL stands for:
+
+VLAN Access Control List
+
+A VACL can filter:
+
+- Bridged Traffic
+- Routed Traffic
+- Traffic Within the Same VLAN
+
+What will happen
+================
+1. Traffic enters a VLAN.
+2. VACL examines the packet.
+3. Matching traffic is permitted or denied.
+4. Non-matching traffic follows the configured action.
+5. Security policies are enforced inside the VLAN.
+
+Example
+
+Without VACL
+------------
+
+PC1 -------- VLAN 10 -------- PC2
+
+Result:
+--------
+PC1 can reach PC2
+
+Traffic Allowed
+
+
+With VACL
+---------
+
+VACL Rule:
+
+Block Telnet
+
+PC1 -------- VLAN 10 -------- PC2
+
+Telnet:
+--------
+Blocked
+
+HTTP:
+------
+Allowed
+
+Result:
+--------
+Traffic controlled within the VLAN
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Filters traffic within the same VLAN.
+2. Enhances Layer 2 security.
+3. Controls east-west traffic.
+4. Helps contain attacks.
+5. Supports granular filtering.
+6. Protects sensitive devices.
+7. More flexible than standard ACLs.
+
+Disadvantages
+-------------
+1. Configuration is more complex.
+2. Requires careful planning.
+3. Can affect switch performance.
+4. Troubleshooting can be difficult.
+5. Not available on all switch models.
+
+Hence what came next
+--------------------
+Even after controlling traffic within a VLAN, administrators wanted devices to authenticate before gaining access to the network.
+
+They wanted identity-based access control rather than only traffic filtering.
+
+This led to:
+
+802.1X Port-Based Authentication
+
+which authenticates users and devices before allowing network access.
+
+One-Shot Configuration
+======================
+
+Step 1 - Create ACL
+
+Switch(config)# ip access-list extended BLOCK_TELNET
+
+Switch(config-ext-nacl)# deny tcp any any eq 23
+
+Switch(config-ext-nacl)# permit ip any any
+
+
+Step 2 - Create VLAN Access Map
+
+Switch(config)# vlan access-map VACL_MAP 10
+
+Switch(config-access-map)# match ip address BLOCK_TELNET
+
+Switch(config-access-map)# action drop
+
+
+Allow Remaining Traffic
+
+Switch(config)# vlan access-map VACL_MAP 20
+
+Switch(config-access-map)# action forward
+
+
+Step 3 - Apply VACL to VLAN
+
+Switch(config)# vlan filter VACL_MAP vlan-list 10
+
+Verification
+============
+
+show vlan access-map
+
+show vlan filter
+
+show access-lists
+
+Expected Result
+===============
+
+VLAN:
+------
+10
+
+Telnet Traffic:
+---------------
+Blocked
+
+HTTP Traffic:
+-------------
+Allowed
+
+Intra-VLAN Traffic:
+-------------------
+Inspected
+
+Security:
+---------
+Improved
+
+Traffic Control:
+----------------
+Enforced
+
+Summary
+=======
+
+Problem:
+Traditional ACLs cannot filter traffic between devices within the same VLAN.
+
+Solution:
+Use VACLs (VLAN Access Control Lists) to filter traffic at the VLAN level.
+
+Benefit:
+Provides security and traffic control for devices communicating inside the same VLAN.
+
+Limitation:
+More complex to configure and manage than standard ACLs.
+
+Next Practical:
+802.1X Port-Based Authentication
