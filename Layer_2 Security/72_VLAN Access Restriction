@@ -1,0 +1,183 @@
+Name :
+================
+VLAN Access Restriction
+
+Why we did this
+================
+Organizations often have multiple VLANs to separate users and resources.
+
+Example:
+
+VLAN 10 = Users
+VLAN 20 = Servers
+VLAN 30 = Management
+
+By default, if routing exists between VLANs, devices may communicate freely.
+
+This creates security concerns:
+
+- Users accessing server networks
+- Unauthorized access to management VLANs
+- Increased attack surface
+- Easier lateral movement for attackers
+
+Administrators needed a way to restrict which VLANs can communicate with each other.
+
+This is called VLAN Access Restriction.
+
+What will happen
+================
+1. VLANs are segmented by function.
+2. ACLs are applied to control inter-VLAN traffic.
+3. Only authorized VLAN communication is allowed.
+4. Unauthorized VLAN access is blocked.
+5. Security policies are enforced between VLANs.
+
+Example
+
+Without Restriction
+-------------------
+
+VLAN 10 (Users)
+
+Can Access
+
+VLAN 20 (Servers)
+
+Can Access
+
+VLAN 30 (Management)
+
+Result:
+--------
+Too Much Access
+
+
+With Restriction
+----------------
+
+VLAN 10 (Users)
+
+Can Access:
+------------
+Server VLAN
+
+Cannot Access:
+--------------
+Management VLAN
+
+Result:
+--------
+Controlled Access
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Improves network segmentation.
+2. Reduces attack surface.
+3. Limits lateral movement.
+4. Protects sensitive VLANs.
+5. Provides granular access control.
+6. Supports compliance requirements.
+7. Improves overall security posture.
+
+Disadvantages
+-------------
+1. Requires ACL planning.
+2. Additional management overhead.
+3. Misconfiguration may block valid traffic.
+4. Troubleshooting may become more complex.
+5. Requires ongoing maintenance.
+
+Hence what came next
+--------------------
+Even after restricting VLAN-to-VLAN communication, administrators wanted to verify the identity of users and devices before granting access.
+
+Instead of only controlling traffic, they wanted to control who could connect.
+
+This led to:
+
+802.1X Port-Based Authentication
+
+which authenticates users and endpoints before network access is granted.
+
+One-Shot Configuration
+======================
+
+Topology
+
+VLAN 10 = USERS
+VLAN 20 = SERVERS
+VLAN 30 = MANAGEMENT
+
+
+Create ACL
+
+Switch(config)# ip access-list extended VLAN10_FILTER
+
+Block Access to Management VLAN
+
+Switch(config-ext-nacl)# deny ip 192.168.10.0 0.0.0.255 192.168.30.0 0.0.0.255
+
+Allow Other Traffic
+
+Switch(config-ext-nacl)# permit ip any any
+
+
+Apply ACL to VLAN Interface
+
+Switch(config)# interface vlan 10
+
+Switch(config-if)# ip access-group VLAN10_FILTER in
+
+Verification
+============
+
+show access-lists
+
+show ip interface vlan 10
+
+show running-config interface vlan 10
+
+Expected Result
+===============
+
+Users VLAN:
+-----------
+Access to Server VLAN Allowed
+
+Users VLAN:
+-----------
+Access to Management VLAN Blocked
+
+Inter-VLAN Routing:
+-------------------
+Controlled
+
+Sensitive VLANs:
+----------------
+Protected
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+Users could access VLANs that should be restricted, increasing security risks.
+
+Solution:
+Apply ACLs to control communication between VLANs.
+
+Benefit:
+Protects sensitive VLANs and limits unauthorized access.
+
+Limitation:
+Does not authenticate users or devices.
+
+Next Practical:
+802.1X Port-Based Authentication
