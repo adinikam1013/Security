@@ -1,0 +1,220 @@
+Name :
+================
+Rogue Endpoint Detection
+
+Why we did this
+================
+Even after implementing:
+
+- 802.1X Authentication
+- MAB
+- NAC
+- Dynamic VLAN Assignment
+- dACLs
+
+attackers may still connect unauthorized endpoints to the network.
+
+Examples:
+
+- Personal Laptops
+- Rogue PCs
+- Unauthorized Servers
+- IoT Devices
+- Wireless Hotspots
+- USB-to-Ethernet Adapters
+
+These endpoints can introduce:
+
+- Malware
+- Data Exfiltration
+- Network Reconnaissance
+- Policy Violations
+- Insider Threats
+
+Administrators therefore need a method to identify and monitor devices that should not be connected to the network.
+
+This is known as:
+
+Rogue Endpoint Detection
+
+What will happen
+================
+1. A device connects to the network.
+2. NAC/ISE discovers the endpoint.
+3. Device identity is profiled.
+4. MAC address, vendor, OS, and behavior are analyzed.
+5. Authorized devices are allowed.
+6. Unknown or rogue devices are flagged.
+7. Security policies can:
+   - Alert
+   - Quarantine
+   - Restrict Access
+   - Block Access
+
+Example
+
+Authorized Endpoint
+-------------------
+
+Company Laptop
+
+MAC Address:
+------------
+Known
+
+Device Profile:
+---------------
+Corporate Device
+
+Result:
+--------
+Access Allowed
+
+
+Rogue Endpoint
+--------------
+
+Unknown Device
+
+MAC Address:
+------------
+Not Registered
+
+Device Profile:
+---------------
+Unknown
+
+Result:
+--------
+Alert Generated
+
+Access Restricted
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Detects unauthorized devices.
+2. Improves endpoint visibility.
+3. Supports NAC deployments.
+4. Reduces insider threats.
+5. Helps identify shadow IT.
+6. Supports compliance requirements.
+7. Improves incident response.
+
+Disadvantages
+-------------
+1. Requires endpoint inventory.
+2. Depends on accurate profiling.
+3. May generate false positives.
+4. Additional monitoring infrastructure required.
+5. Requires policy tuning.
+
+Hence what came next
+--------------------
+Detecting rogue endpoints is useful.
+
+However, administrators also wanted to isolate suspicious devices automatically.
+
+Instead of only generating alerts, they wanted:
+
+- Quarantine VLANs
+- Dynamic Restrictions
+- Automatic Containment
+
+This led to:
+
+Endpoint Quarantine
+
+where suspicious or non-compliant devices are automatically restricted until investigated.
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Configure Cisco ISE
+
+Switch(config)# radius server ISE
+Switch(config-radius-server)# address ipv4 192.168.99.10
+Switch(config-radius-server)# key Cisco123
+
+
+Enable 802.1X
+
+Switch(config)# dot1x system-auth-control
+
+
+Configure Access Port
+
+Switch(config)# interface fa0/1
+Switch(config-if)# authentication port-control auto
+Switch(config-if)# mab
+Switch(config-if)# dot1x pae authenticator
+
+
+(Optional)
+
+Unknown Devices to Guest VLAN
+
+Switch(config-if)# authentication event no-response action authorize vlan 999
+
+Verification
+============
+
+show authentication sessions
+
+show access-session
+
+show mac address-table
+
+show radius statistics
+
+Expected Result
+===============
+
+Known Endpoint:
+---------------
+Authorized
+
+Unknown Endpoint:
+-----------------
+Detected
+
+Rogue Device:
+-------------
+Flagged
+
+Network Visibility:
+-------------------
+Improved
+
+Access Control:
+---------------
+Enforced
+
+Security:
+---------
+Enhanced
+
+Summary
+=======
+
+Problem:
+Unauthorized or unknown devices may connect to the network and introduce security risks.
+
+Solution:
+Use Rogue Endpoint Detection through NAC/Cisco ISE profiling, 802.1X, and MAB.
+
+Benefit:
+Provides visibility and control over devices connecting to the network.
+
+Limitation:
+Detection alone does not contain the threat automatically.
+
+Next Practical:
+Endpoint Quarantine
