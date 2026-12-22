@@ -1,0 +1,226 @@
+Name :
+================
+Dynamic VLAN Assignment
+
+Why we did this
+================
+Traditionally, switch ports are manually assigned to a VLAN.
+
+Example:
+
+Fa0/1 ---> VLAN 10
+Fa0/2 ---> VLAN 20
+
+This creates operational challenges:
+
+- User moves require switch changes
+- Different users need different access levels
+- Large networks require frequent VLAN modifications
+- Guest and employee devices need different VLANs
+
+Administrators wanted VLAN assignment based on:
+
+- User Identity
+- Device Identity
+- Authentication Result
+
+instead of manual port configuration.
+
+To solve this problem, Cisco uses:
+
+Dynamic VLAN Assignment
+
+with:
+
+- 802.1X
+- MAB
+- RADIUS
+- Cisco ISE
+
+What will happen
+================
+1. User connects to switch.
+2. 802.1X or MAB authentication begins.
+3. Switch sends request to RADIUS server.
+4. RADIUS validates user/device.
+5. RADIUS returns VLAN information.
+6. Switch dynamically assigns VLAN.
+7. User receives appropriate network access.
+
+Example
+
+Static VLAN
+-----------
+
+Fa0/1
+
+Configured:
+
+switchport access vlan 10
+
+Result:
+--------
+Every device goes to VLAN 10.
+
+
+Dynamic VLAN
+------------
+
+Same Port:
+
+Fa0/1
+
+User: aditya
+-------------
+Assigned VLAN 10
+
+Helpdesk User
+-------------
+Assigned VLAN 20
+
+Guest User
+----------
+Assigned VLAN 999
+
+Result:
+--------
+Same physical port
+Different VLAN based on authentication.
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Eliminates manual VLAN changes.
+2. User-based access control.
+3. Device-based access control.
+4. Supports guest access.
+5. Works with 802.1X and MAB.
+6. Integrates with RADIUS/ISE.
+7. Simplifies large-scale deployments.
+
+Disadvantages
+-------------
+1. Requires RADIUS infrastructure.
+2. More complex than static VLANs.
+3. Depends on authentication services.
+4. Troubleshooting may be more difficult.
+5. Requires proper user/device policies.
+
+Hence what came next
+--------------------
+Assigning VLANs dynamically improves security.
+
+However, organizations also wanted to verify the security posture of the device itself.
+
+Examples:
+
+- Antivirus Installed?
+- OS Patched?
+- Firewall Enabled?
+- Compliant Device?
+
+This led to:
+
+Network Access Control (NAC)
+
+which validates endpoint health before granting access.
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Configure RADIUS Server
+
+Switch(config)# radius server ISE
+Switch(config-radius-server)# address ipv4 192.168.99.10 auth-port 1812 acct-port 1813
+Switch(config-radius-server)# key Cisco123
+
+
+Configure AAA
+
+Switch(config)# aaa authentication dot1x default group radius
+
+
+Enable 802.1X
+
+Switch(config)# dot1x system-auth-control
+
+
+Configure Interface
+
+Switch(config)# interface fa0/1
+Switch(config-if)# authentication port-control auto
+Switch(config-if)# dot1x pae authenticator
+
+
+RADIUS/ISE Returns:
+
+Tunnel-Type = VLAN
+Tunnel-Medium-Type = IEEE-802
+Tunnel-Private-Group-ID = 20
+
+Result:
+--------
+User dynamically assigned to VLAN 20
+
+Verification
+============
+
+show authentication sessions
+
+show authentication sessions interface fa0/1 details
+
+show vlan brief
+
+show radius statistics
+
+Expected Result
+===============
+
+Authenticated User:
+-------------------
+Assigned Correct VLAN
+
+Guest User:
+-----------
+Assigned Guest VLAN
+
+Authorized Device:
+------------------
+Assigned Corporate VLAN
+
+Unauthorized Device:
+--------------------
+Denied Access
+
+VLAN Assignment:
+----------------
+Automatic
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+Static VLAN assignments require manual management and cannot adapt to different users or devices.
+
+Solution:
+Use Dynamic VLAN Assignment with 802.1X/MAB and a RADIUS server.
+
+Benefit:
+Users and devices are automatically placed into the correct VLAN based on authentication results.
+
+Limitation:
+Requires RADIUS/ISE infrastructure and proper policy configuration.
+
+Next Practical:
+Network Access Control (NAC)
