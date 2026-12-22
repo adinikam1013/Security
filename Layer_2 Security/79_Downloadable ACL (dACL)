@@ -1,0 +1,211 @@
+Name :
+================
+Downloadable ACL (dACL)
+
+Why we did this
+================
+Traditional ACLs are manually configured on switches and routers.
+
+Problems:
+
+- ACLs must be configured device by device
+- Difficult to manage large environments
+- Different users need different permissions
+- Policy changes require manual updates
+
+Example:
+
+Employee:
+Can access corporate resources
+
+Guest:
+Internet only
+
+Contractor:
+Limited access
+
+Administrators wanted access policies to be assigned automatically after authentication.
+
+To solve this problem, Cisco introduced:
+
+dACL (Downloadable Access Control List)
+
+A dACL is an ACL downloaded from a RADIUS server (such as Cisco ISE) after successful authentication.
+
+What will happen
+================
+1. User connects to the network.
+2. 802.1X or MAB authentication occurs.
+3. Switch sends request to RADIUS/ISE.
+4. User is validated.
+5. ISE downloads an ACL to the switch.
+6. ACL is applied only to that user session.
+7. Traffic is filtered according to assigned permissions.
+
+Example
+
+Without dACL
+------------
+
+Employee VLAN
+
+All Users
+
+Access:
+--------
+Same Permissions
+
+Result:
+--------
+Limited flexibility
+
+
+With dACL
+----------
+
+User 1:
+--------
+Full Corporate Access
+
+User 2:
+--------
+Internet Only
+
+User 3:
+--------
+Specific Servers Only
+
+Same VLAN
+
+Different Permissions
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Dynamic policy assignment.
+2. User-based access control.
+3. Works with 802.1X and MAB.
+4. Centralized management through ISE.
+5. No manual ACL configuration on every switch.
+6. Supports Zero Trust concepts.
+7. Highly scalable.
+
+Disadvantages
+-------------
+1. Requires RADIUS/ISE.
+2. More complex than static ACLs.
+3. Depends on authentication infrastructure.
+4. Troubleshooting can be more difficult.
+5. Requires policy planning.
+
+Hence what came next
+--------------------
+Dynamic ACLs control what authenticated users can access.
+
+However, administrators also wanted to verify the security posture of the endpoint before granting access.
+
+Examples:
+
+- Antivirus Installed?
+- OS Updated?
+- Firewall Enabled?
+- Device Compliant?
+
+This led to:
+
+Network Access Control (NAC) / Posture Assessment
+
+which evaluates device health before network access is granted.
+
+One-Shot Configuration
+======================
+
+Switch Configuration
+
+Switch(config)# aaa new-model
+
+Switch(config)# aaa authentication dot1x default group radius
+
+Switch(config)# dot1x system-auth-control
+
+Switch(config)# interface fa0/1
+Switch(config-if)# authentication port-control auto
+Switch(config-if)# dot1x pae authenticator
+
+
+Cisco ISE Side
+==============
+
+User:
+------
+aditya
+
+ACL Assigned:
+-------------
+
+permit tcp any 192.168.10.0 0.0.0.255 eq 80
+
+permit tcp any 192.168.10.0 0.0.0.255 eq 443
+
+deny ip any any
+
+
+After Authentication
+
+ISE downloads ACL automatically to switch.
+
+Verification
+============
+
+show authentication sessions
+
+show access-session interface fa0/1 details
+
+show ip access-list
+
+Expected Result
+===============
+
+Authenticated User:
+-------------------
+Network Access Granted
+
+dACL:
+------
+Downloaded Automatically
+
+Access Permissions:
+-------------------
+User Specific
+
+Unauthorized Traffic:
+---------------------
+Blocked
+
+Policy Enforcement:
+-------------------
+Dynamic
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+Static ACLs are difficult to manage and apply equally to all users.
+
+Solution:
+Use Downloadable ACLs (dACLs) through RADIUS/ISE.
+
+Benefit:
+User-specific access policies are dynamically applied after authentication.
+
+Limitation:
+Requires Cisco ISE or another RADIUS server capable of sending dACLs.
+
+Next Practical:
+Network Access Control (NAC) / Posture Assessment
