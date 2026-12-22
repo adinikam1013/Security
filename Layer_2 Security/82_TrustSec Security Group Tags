@@ -1,0 +1,236 @@
+Name :
+================
+TrustSec Security Group Tags (SGT)
+
+Why we did this
+================
+Traditional network security relies on:
+
+- VLANs
+- ACLs
+- IP Addresses
+- Subnets
+
+As networks grow, managing ACLs becomes difficult.
+
+Example:
+
+HR VLAN 10
+Finance VLAN 20
+IT VLAN 30
+Guest VLAN 999
+
+Thousands of ACL entries may be required.
+
+Problems:
+
+- Complex ACL management
+- Policy changes are difficult
+- User mobility issues
+- VLAN dependency
+
+Cisco introduced:
+
+TrustSec
+
+to provide identity-based access control.
+
+TrustSec uses:
+
+SGT (Security Group Tags)
+
+instead of IP addresses to make security decisions.
+
+What will happen
+================
+1. User authenticates via 802.1X or MAB.
+2. Cisco ISE identifies the user/device.
+3. ISE assigns an SGT.
+4. The SGT travels with the traffic.
+5. Network devices read the SGT.
+6. Access decisions are made based on the SGT.
+7. No large ACLs are required.
+
+Security Group Examples
+=======================
+
+SGT 2  = Employee
+
+SGT 3  = HR
+
+SGT 4  = Finance
+
+SGT 5  = IT
+
+SGT 10 = Guest
+
+Example
+
+Traditional ACL Method
+----------------------
+
+Employee IP:
+192.168.10.5
+
+ACL:
+----
+permit 192.168.10.0 access server
+
+permit 192.168.11.0 access server
+
+permit 192.168.12.0 access server
+
+Thousands of entries possible.
+
+Result:
+--------
+Complex Management
+
+
+TrustSec Method
+---------------
+
+Employee
+   |
+SGT = 2
+
+Server
+   |
+SGT = 100
+
+Policy:
+
+Employee SGT
+     |
+Allowed
+     |
+Server SGT
+
+Result:
+--------
+Simple and Scalable
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Identity-based access control.
+2. Reduces ACL complexity.
+3. Supports user mobility.
+4. Centralized policy management.
+5. Works with Cisco ISE.
+6. Scales well in large environments.
+7. Supports Zero Trust architecture.
+8. Simplifies segmentation.
+
+Disadvantages
+-------------
+1. Requires Cisco ISE.
+2. TrustSec-capable infrastructure required.
+3. More complex initial deployment.
+4. Licensing costs may apply.
+5. Policy planning is required.
+
+Hence what came next
+--------------------
+After assigning Security Group Tags (SGTs), administrators wanted to control communication between security groups.
+
+Example:
+
+Employee -> Server = Allow
+
+Guest -> Server = Deny
+
+HR -> Finance = Deny
+
+This led to:
+
+Security Group ACLs (SGACLs)
+
+which enforce policies based on SGTs rather than IP addresses.
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Configure Cisco ISE
+
+Switch(config)# radius server ISE
+Switch(config-radius-server)# address ipv4 192.168.99.10
+Switch(config-radius-server)# key Cisco123
+
+
+Enable CTS (Cisco TrustSec)
+
+Switch(config)# cts role-based enforcement
+
+
+Enable SGT Propagation
+
+Switch(config)# interface g0/1
+Switch(config-if)# cts manual
+
+
+(Note:
+SGTs are typically assigned dynamically by Cisco ISE after authentication.)
+
+Verification
+============
+
+show cts role-based permissions
+
+show cts environment-data
+
+show cts interface
+
+show authentication sessions
+
+Expected Result
+===============
+
+User Authentication:
+--------------------
+Successful
+
+SGT Assignment:
+---------------
+Automatic
+
+Policy Enforcement:
+-------------------
+Based on SGT
+
+ACL Complexity:
+---------------
+Reduced
+
+User Mobility:
+--------------
+Supported
+
+Security:
+---------
+Improved
+
+Summary
+=======
+
+Problem:
+Traditional ACLs become difficult to manage in large enterprise environments.
+
+Solution:
+Use Cisco TrustSec Security Group Tags (SGTs) to identify users and devices.
+
+Benefit:
+Enables identity-based segmentation and reduces ACL complexity.
+
+Limitation:
+Requires Cisco ISE and TrustSec-capable devices.
+
+Next Practical:
+Security Group ACLs (SGACL)
