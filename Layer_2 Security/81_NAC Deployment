@@ -1,0 +1,237 @@
+Name :
+================
+NAC Deployment (Network Access Control)
+
+Why we did this
+================
+802.1X verifies users.
+
+MAB verifies non-802.1X devices.
+
+Dynamic VLAN Assignment assigns VLANs.
+
+dACL controls access permissions.
+
+Cisco ISE centralizes policy decisions.
+
+However, organizations need a complete solution that:
+
+- Authenticates Users
+- Authenticates Devices
+- Checks Device Health
+- Assigns VLANs
+- Applies ACLs
+- Provides Guest Access
+- Enforces Security Policies
+
+This complete solution is called:
+
+NAC (Network Access Control)
+
+NAC ensures that only authorized and compliant devices gain access to network resources.
+
+What will happen
+================
+1. Device connects to switch.
+2. Switch starts 802.1X or MAB.
+3. Authentication request is sent to Cisco ISE.
+4. ISE verifies identity.
+5. ISE checks endpoint posture.
+6. ISE decides policy:
+   - Allow
+   - Deny
+   - Guest Access
+   - Quarantine
+   - VLAN Assignment
+   - dACL Assignment
+7. Switch enforces the decision.
+8. User receives appropriate access.
+
+Example
+
+Company Laptop
+--------------
+
+User:
+Aditya
+
+Authentication:
+---------------
+802.1X Success
+
+Antivirus:
+-----------
+Installed
+
+OS:
+----
+Compliant
+
+Result:
+--------
+Full Network Access
+
+
+Personal Laptop
+---------------
+
+Authentication:
+---------------
+Success
+
+Compliance:
+-----------
+Failed
+
+Result:
+--------
+Restricted VLAN
+Limited Access
+
+
+Unknown Device
+--------------
+
+Authentication:
+---------------
+Failed
+
+Result:
+--------
+Guest VLAN or Blocked
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Identity-based access control.
+2. Device-based access control.
+3. Centralized policy enforcement.
+4. Dynamic VLAN Assignment.
+5. dACL support.
+6. Guest access management.
+7. Posture assessment.
+8. Improved compliance.
+9. Strong Zero Trust foundation.
+
+Disadvantages
+-------------
+1. Requires Cisco ISE or NAC platform.
+2. Complex deployment.
+3. Higher implementation cost.
+4. Requires endpoint planning.
+5. Requires policy maintenance.
+
+Hence what came next
+--------------------
+After NAC deployment, organizations wanted to verify endpoint security posture in detail.
+
+Examples:
+
+- Antivirus Running?
+- Disk Encryption Enabled?
+- Firewall Enabled?
+- Latest Patches Installed?
+
+This led to:
+
+Posture Assessment
+
+which evaluates the health of a device before granting full network access.
+
+One-Shot Configuration
+======================
+
+Step 1 - Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Step 2 - Configure ISE Server
+
+Switch(config)# radius server ISE
+
+Switch(config-radius-server)# address ipv4 192.168.99.10 auth-port 1812 acct-port 1813
+
+Switch(config-radius-server)# key Cisco123
+
+
+Step 3 - Configure AAA
+
+Switch(config)# aaa authentication dot1x default group radius
+
+Switch(config)# aaa authorization network default group radius
+
+
+Step 4 - Enable 802.1X
+
+Switch(config)# dot1x system-auth-control
+
+
+Step 5 - Configure Access Port
+
+Switch(config)# interface fa0/1
+
+Switch(config-if)# authentication port-control auto
+
+Switch(config-if)# mab
+
+Switch(config-if)# dot1x pae authenticator
+
+
+Verification
+============
+
+show authentication sessions
+
+show access-session
+
+show radius statistics
+
+show aaa servers
+
+Expected Result
+===============
+
+Authorized User:
+----------------
+Allowed
+
+Compliant Device:
+-----------------
+Full Access
+
+Non-Compliant Device:
+---------------------
+Restricted Access
+
+Unknown Device:
+---------------
+Guest VLAN or Blocked
+
+Policy Enforcement:
+-------------------
+Automatic
+
+Network Security:
+-----------------
+Improved
+
+Summary
+=======
+
+Problem:
+Organizations needed more than authentication. They needed user, device, and security-policy validation before network access.
+
+Solution:
+Deploy NAC using Cisco ISE, 802.1X, MAB, Dynamic VLAN Assignment, and dACLs.
+
+Benefit:
+Provides centralized, identity-based, policy-driven network access control.
+
+Limitation:
+Requires Cisco ISE/NAC infrastructure and proper policy design.
+
+Next Practical:
+Posture Assessment
