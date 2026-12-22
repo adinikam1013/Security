@@ -1,0 +1,232 @@
+Name :
+================
+Cisco ISE Integration
+
+Why we did this
+================
+As organizations grow, managing network access becomes difficult.
+
+Challenges:
+
+- Who can connect?
+- Which VLAN should they get?
+- What resources can they access?
+- Is the device compliant?
+- Is the device corporate or personal?
+
+Managing these policies manually on hundreds of switches is almost impossible.
+
+To solve this problem, Cisco introduced:
+
+ISE (Identity Services Engine)
+
+Cisco ISE is a centralized Network Access Control (NAC) platform that works with:
+
+- 802.1X
+- MAB
+- RADIUS
+- Dynamic VLAN Assignment
+- dACL
+- Guest Access
+- Posture Assessment
+
+ISE becomes the "brain" that decides whether a user/device should be allowed onto the network.
+
+What will happen
+================
+1. User connects to switch.
+2. Switch starts 802.1X or MAB.
+3. Request is sent to Cisco ISE.
+4. ISE validates user/device.
+5. ISE checks security policy.
+6. ISE returns authorization result:
+   - Allow Access
+   - Deny Access
+   - Assign VLAN
+   - Apply dACL
+   - Place in Guest VLAN
+7. Switch enforces the policy.
+
+Example
+
+Without ISE
+-----------
+
+User connects
+
+Switch decides:
+
+VLAN
+ACL
+Authentication
+
+Result:
+--------
+Difficult to manage
+
+
+With ISE
+--------
+
+User connects
+     |
+     |
+Switch
+     |
+     |
+Cisco ISE
+     |
+     +--> Authenticate User
+     |
+     +--> Assign VLAN
+     |
+     +--> Apply dACL
+     |
+     +--> Posture Checks
+     |
+     +--> Guest Access
+
+Result:
+--------
+Centralized Policy Control
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Centralized authentication.
+2. Centralized authorization.
+3. Dynamic VLAN Assignment.
+4. Downloadable ACL support.
+5. Guest Access Management.
+6. Device Profiling.
+7. Posture Assessment.
+8. Works with 802.1X and MAB.
+9. Enterprise-scale access control.
+
+Disadvantages
+-------------
+1. Expensive solution.
+2. More complex deployment.
+3. Requires RADIUS infrastructure.
+4. Learning curve exists.
+5. Depends on network connectivity.
+
+Hence what came next
+--------------------
+After authenticating users and devices,
+organizations wanted to verify whether the device itself was secure.
+
+Examples:
+
+- Antivirus Installed?
+- Firewall Enabled?
+- Operating System Updated?
+- Corporate Security Policies Applied?
+
+This led to:
+
+Posture Assessment
+
+where Cisco ISE evaluates endpoint health before granting full network access.
+
+One-Shot Configuration
+======================
+
+Step 1 - Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Step 2 - Configure ISE as RADIUS Server
+
+Switch(config)# radius server ISE
+
+Switch(config-radius-server)# address ipv4 192.168.99.10 auth-port 1812 acct-port 1813
+
+Switch(config-radius-server)# key Cisco123
+
+
+Step 3 - Configure AAA
+
+Switch(config)# aaa authentication dot1x default group radius
+
+Switch(config)# aaa authorization network default group radius
+
+
+Step 4 - Enable 802.1X
+
+Switch(config)# dot1x system-auth-control
+
+
+Step 5 - Configure Access Port
+
+Switch(config)# interface fa0/1
+
+Switch(config-if)# authentication port-control auto
+
+Switch(config-if)# mab
+
+Switch(config-if)# dot1x pae authenticator
+
+
+Verification
+============
+
+show aaa servers
+
+show radius statistics
+
+show authentication sessions
+
+show authentication sessions interface fa0/1 details
+
+Expected Result
+===============
+
+User Authentication:
+--------------------
+Handled by Cisco ISE
+
+Device Authentication:
+----------------------
+Supported
+
+Dynamic VLAN:
+-------------
+Supported
+
+dACL:
+------
+Supported
+
+Guest Access:
+-------------
+Supported
+
+Policy Enforcement:
+-------------------
+Centralized
+
+Security:
+---------
+Significantly Improved
+
+Summary
+=======
+
+Problem:
+Managing authentication, authorization, VLAN assignment, and access policies manually across many switches is difficult.
+
+Solution:
+Integrate switches with Cisco ISE.
+
+Benefit:
+Provides centralized policy management, 802.1X authentication, MAB support, Dynamic VLAN Assignment, dACLs, and Network Access Control.
+
+Limitation:
+Requires Cisco ISE infrastructure and proper policy design.
+
+Next Practical:
+Posture Assessment
