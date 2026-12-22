@@ -1,0 +1,226 @@
+Name :
+================
+MAB Authentication (MAC Authentication Bypass)
+
+Why we did this
+================
+802.1X Authentication provides strong security by requiring user or device authentication before network access is granted.
+
+However, many devices do not support 802.1X.
+
+Examples:
+
+- Printers
+- IP Phones
+- CCTV Cameras
+- Barcode Scanners
+- IoT Devices
+- Legacy Systems
+
+These devices cannot provide:
+
+- Username
+- Password
+- Certificates
+
+As a result, 802.1X authentication fails.
+
+Administrators needed a method to authenticate devices that do not support 802.1X.
+
+To solve this problem, Cisco introduced:
+
+MAB (MAC Authentication Bypass)
+
+MAB uses the device MAC Address as its identity and verifies it against a RADIUS database.
+
+What will happen
+================
+1. Device connects to the switch.
+2. Switch attempts 802.1X authentication.
+3. No 802.1X response is received.
+4. Switch falls back to MAB.
+5. Switch sends device MAC address to the RADIUS server.
+6. RADIUS checks if the MAC address is authorized.
+7. If authorized:
+   - Network access is granted.
+8. If unauthorized:
+   - Access is denied
+   - Or Guest VLAN is assigned
+
+Example
+
+802.1X-Capable Device
+---------------------
+
+Laptop
+   |
+802.1X Authentication
+   |
+RADIUS
+
+Result:
+--------
+Access Granted
+
+
+Non-802.1X Device
+-----------------
+
+Printer
+   |
+No 802.1X Response
+   |
+MAB
+   |
+RADIUS Checks MAC Address
+
+Result:
+--------
+Access Granted
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Supports legacy devices.
+2. Supports printers and IP phones.
+3. Works with existing RADIUS infrastructure.
+4. Provides centralized access control.
+5. Supports Dynamic VLAN Assignment.
+6. Integrates with Cisco ISE.
+7. Useful when 802.1X is unavailable.
+
+Disadvantages
+-------------
+1. MAC addresses can be spoofed.
+2. Less secure than 802.1X.
+3. Requires MAC database management.
+4. Depends on accurate inventory.
+5. Should be used only when 802.1X is not possible.
+
+Hence what came next
+--------------------
+MAB verifies a device's MAC address.
+
+However, organizations wanted to validate:
+
+- Antivirus Status
+- Patch Level
+- Operating System Compliance
+- Endpoint Health
+
+before granting network access.
+
+This led to:
+
+Network Access Control (NAC)
+
+which performs device posture assessment in addition to authentication.
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Configure RADIUS Server
+
+Switch(config)# radius server ISE
+Switch(config-radius-server)# address ipv4 192.168.99.10 auth-port 1812 acct-port 1813
+Switch(config-radius-server)# key Cisco123
+
+
+Configure AAA
+
+Switch(config)# aaa authentication dot1x default group radius
+
+
+Enable 802.1X
+
+Switch(config)# dot1x system-auth-control
+
+
+Configure Access Interface
+
+Switch(config)# interface fa0/1
+
+Switch(config-if)# switchport mode access
+
+Switch(config-if)# authentication port-control auto
+
+Switch(config-if)# mab
+
+Switch(config-if)# dot1x pae authenticator
+
+
+(Optional)
+
+Try 802.1X First Then MAB
+
+Switch(config-if)# authentication order dot1x mab
+
+Switch(config-if)# authentication priority dot1x mab
+
+
+(Optional Guest VLAN)
+
+Switch(config-if)# authentication event no-response action authorize vlan 999
+
+Verification
+============
+
+show authentication sessions
+
+show authentication sessions interface fa0/1
+
+show mab all
+
+show radius statistics
+
+Expected Result
+===============
+
+802.1X Device:
+--------------
+Authenticated Using 802.1X
+
+Printer/IP Phone:
+-----------------
+Authenticated Using MAB
+
+Authorized MAC:
+---------------
+Allowed
+
+Unknown MAC:
+------------
+Denied
+
+Guest Device:
+-------------
+Guest VLAN Assigned
+
+Security:
+---------
+Improved Endpoint Access Control
+
+Summary
+=======
+
+Problem:
+Many devices such as printers, cameras, and IP phones do not support 802.1X authentication.
+
+Solution:
+Use MAB (MAC Authentication Bypass) to authenticate devices based on their MAC address.
+
+Benefit:
+Provides centralized authentication for non-802.1X devices.
+
+Limitation:
+Less secure than 802.1X because MAC addresses can be spoofed.
+
+Next Practical:
+Network Access Control (NAC)
