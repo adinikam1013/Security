@@ -1,0 +1,239 @@
+Name :
+================
+Compliance Monitoring at Switch Layer
+
+Why we did this
+================
+Organizations implement many security controls such as:
+
+- 802.1X
+- MAB
+- NAC
+- TrustSec
+- Port Security
+- DHCP Snooping
+- DAI
+- MACsec
+
+However, deploying security controls is not enough.
+
+Administrators must continuously verify that devices remain compliant with organizational security policies.
+
+Examples:
+
+- Is 802.1X enabled on access ports?
+- Is Port Security configured?
+- Is SSH enabled instead of Telnet?
+- Is SNMPv3 being used?
+- Are unused ports disabled?
+- Are security violations occurring?
+
+This process is known as:
+
+Compliance Monitoring
+
+Compliance Monitoring ensures switch configurations continue to meet security and regulatory requirements.
+
+What will happen
+================
+1. Switch configurations are reviewed.
+2. Security settings are validated.
+3. Non-compliant ports are identified.
+4. Security violations are reported.
+5. Corrective actions are taken.
+6. Compliance reports are generated.
+
+Example
+
+Compliant Switch
+----------------
+
+SSH:
+-----
+Enabled
+
+SNMP:
+------
+SNMPv3
+
+802.1X:
+--------
+Enabled
+
+Unused Ports:
+-------------
+Shutdown
+
+Result:
+--------
+Compliant
+
+
+Non-Compliant Switch
+--------------------
+
+Telnet:
+--------
+Enabled
+
+Unused Ports:
+-------------
+Active
+
+Port Security:
+--------------
+Missing
+
+Result:
+--------
+Compliance Failure
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Ensures security policies are followed.
+2. Identifies misconfigurations.
+3. Supports audits and compliance.
+4. Detects security drift.
+5. Improves network security posture.
+6. Reduces operational risk.
+7. Provides continuous visibility.
+
+Disadvantages
+-------------
+1. Requires regular reviews.
+2. Large networks generate many findings.
+3. False positives may occur.
+4. Additional operational effort required.
+5. Compliance does not guarantee complete security.
+
+Hence what came next
+--------------------
+After monitoring compliance, organizations wanted automatic security policy enforcement and centralized visibility across the entire network.
+
+Instead of manually checking every switch, they wanted automated policy validation and remediation.
+
+This led to:
+
+Network Security Automation & Policy Enforcement
+
+where tools such as:
+- Cisco ISE
+- DNA Center
+- Compliance Engines
+- NAC Platforms
+
+automatically identify and remediate non-compliant configurations.
+
+One-Shot Verification Commands
+==============================
+
+Check SSH Configuration
+
+Switch# show ip ssh
+
+
+Check Port Security
+
+Switch# show port-security
+
+
+Check 802.1X Status
+
+Switch# show authentication sessions
+
+
+Check DHCP Snooping
+
+Switch# show ip dhcp snooping
+
+
+Check DAI
+
+Switch# show ip arp inspection
+
+
+Check SNMP Version
+
+Switch# show running-config | include snmp
+
+
+Check Open Interfaces
+
+Switch# show interfaces status
+
+
+Check Syslog Configuration
+
+Switch# show logging
+
+
+Check NTP
+
+Switch# show ntp status
+
+Verification
+============
+
+show running-config
+
+show archive config differences
+
+show startup-config
+
+show authentication sessions
+
+Expected Result
+===============
+
+SSH:
+-----
+Enabled
+
+Telnet:
+--------
+Disabled
+
+SNMP:
+------
+SNMPv3
+
+802.1X:
+--------
+Enabled
+
+Port Security:
+--------------
+Configured
+
+Unused Ports:
+-------------
+Shutdown
+
+Compliance Status:
+------------------
+Pass
+
+Security Posture:
+-----------------
+Improved
+
+Summary
+=======
+
+Problem:
+Security controls can become misconfigured or disabled over time.
+
+Solution:
+Continuously monitor switch configurations and security settings for compliance.
+
+Benefit:
+Ensures security policies remain enforced and supports audit requirements.
+
+Limitation:
+Monitoring identifies issues but does not automatically fix them.
+
+Next Practical:
+Network Security Automation & Policy Enforcement
