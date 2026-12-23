@@ -1,0 +1,302 @@
+Name :
+================
+End-to-End Layer 2 Security Hardening Lab
+
+Why we did this
+================
+Throughout the Layer 2 Security journey, we implemented many individual security features:
+
+- Port Security
+- BPDU Guard
+- Root Guard
+- Loop Guard
+- DHCP Snooping
+- DAI
+- IP Source Guard
+- Storm Control
+- SSH
+- SNMPv3
+- Syslog
+- 802.1X
+- MAB
+- Dynamic VLAN
+- TrustSec
+
+In production networks, these controls are not deployed individually.
+
+They are combined together to create a secure switching environment.
+
+This practical demonstrates an End-to-End Layer 2 Security Hardening deployment.
+
+What will happen
+================
+1. Unauthorized switches are blocked.
+2. Rogue DHCP servers are blocked.
+3. ARP spoofing attacks are prevented.
+4. MAC spoofing attacks are mitigated.
+5. Broadcast storms are limited.
+6. Users must authenticate.
+7. Management access is secured.
+8. Security events are centrally monitored.
+
+Lab Topology
+============
+
+PC
+ |
+Fa0/1
+ |
+Access Switch
+ |
+Trunk
+ |
+Distribution Switch
+ |
+Server VLAN
+
+Security Features Used
+======================
+
+Access Layer
+------------
+PortFast
+BPDU Guard
+Port Security
+802.1X
+MAB
+
+Layer 2 Protection
+------------------
+DHCP Snooping
+DAI
+IP Source Guard
+
+STP Protection
+--------------
+Root Guard
+Loop Guard
+
+Traffic Protection
+------------------
+Storm Control
+
+Management Security
+-------------------
+SSH
+SNMPv3
+Syslog
+NTP Authentication
+
+One-Shot Hardening Configuration
+================================
+
+Global Configuration
+
+Switch(config)# aaa new-model
+
+Switch(config)# ip dhcp snooping
+
+Switch(config)# ip dhcp snooping vlan 10
+
+Switch(config)# ip arp inspection vlan 10
+
+Switch(config)# spanning-tree portfast default
+
+Switch(config)# spanning-tree portfast bpduguard default
+
+Switch(config)# spanning-tree loopguard default
+
+Switch(config)# dot1x system-auth-control
+
+
+Secure Access Port
+
+Switch(config)# interface fa0/1
+
+Switch(config-if)# switchport mode access
+
+Switch(config-if)# switchport access vlan 10
+
+Switch(config-if)# switchport port-security
+
+Switch(config-if)# switchport port-security maximum 1
+
+Switch(config-if)# switchport port-security mac-address sticky
+
+Switch(config-if)# switchport port-security violation shutdown
+
+Switch(config-if)# storm-control broadcast level 5.00
+
+Switch(config-if)# ip verify source
+
+Switch(config-if)# authentication port-control auto
+
+Switch(config-if)# mab
+
+Switch(config-if)# dot1x pae authenticator
+
+
+Secure Trunk Port
+
+Switch(config)# interface g0/1
+
+Switch(config-if)# switchport mode trunk
+
+Switch(config-if)# switchport nonegotiate
+
+Switch(config-if)# spanning-tree guard root
+
+
+Management Security
+
+Switch(config)# hostname SW1
+
+Switch(config)# ip domain-name company.local
+
+Switch(config)# username admin privilege 15 secret Cisco@123
+
+Switch(config)# crypto key generate rsa modulus 2048
+
+Switch(config)# ip ssh version 2
+
+Switch(config)# no ip http server
+
+Switch(config)# no ip http secure-server
+
+
+SNMPv3
+
+Switch(config)# snmp-server group NMSGROUP v3 priv
+
+Switch(config)# snmp-server user snmpadmin NMSGROUP v3 auth sha Cisco123 priv aes 128 Cisco123
+
+
+Syslog
+
+Switch(config)# logging host 192.168.99.50
+
+
+NTP Authentication
+
+Switch(config)# ntp authentication-key 1 md5 Cisco123
+
+Switch(config)# ntp authenticate
+
+Switch(config)# ntp trusted-key 1
+
+Switch(config)# ntp server 192.168.99.100 key 1
+
+Verification
+============
+
+Layer 2 Security
+
+show port-security
+
+show ip dhcp snooping
+
+show ip arp inspection
+
+show ip verify source
+
+
+STP Security
+
+show spanning-tree summary
+
+show spanning-tree root
+
+
+Authentication
+
+show authentication sessions
+
+show dot1x all
+
+
+Management
+
+show ip ssh
+
+show snmp user
+
+show logging
+
+show ntp status
+
+Expected Result
+===============
+
+Rogue Switch:
+-------------
+Blocked
+
+Rogue DHCP:
+-----------
+Blocked
+
+ARP Spoofing:
+-------------
+Blocked
+
+MAC Spoofing:
+-------------
+Blocked
+
+Broadcast Storm:
+----------------
+Limited
+
+Unauthorized User:
+------------------
+Denied
+
+SSH:
+----
+Enabled
+
+Telnet:
+-------
+Disabled
+
+SNMP:
+------
+SNMPv3
+
+Security Monitoring:
+--------------------
+Enabled
+
+Network Security:
+-----------------
+Hardened
+
+Summary
+=======
+
+Problem:
+A switch is vulnerable to multiple Layer 2 attacks if security features are implemented individually or not at all.
+
+Solution:
+Apply a complete Layer 2 security hardening strategy using:
+
+- Port Security
+- BPDU Guard
+- Root Guard
+- DHCP Snooping
+- DAI
+- IP Source Guard
+- 802.1X
+- MAB
+- Storm Control
+- SSH
+- SNMPv3
+- Syslog
+- NTP Authentication
+
+Benefit:
+Provides comprehensive protection against common Layer 2 attacks while maintaining secure user and device access.
+
+Final Outcome:
+--------------
+A production-ready, security-hardened enterprise access switch.
