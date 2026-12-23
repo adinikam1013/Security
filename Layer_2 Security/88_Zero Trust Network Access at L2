@@ -1,0 +1,289 @@
+Name :
+================
+Zero Trust Network Access at L2
+
+Why we did this
+================
+Traditionally, if a device connected to a switch port, it was often trusted automatically.
+
+Old Security Model:
+
+Connect Device
+      |
+      V
+Network Access Granted
+
+This approach is risky because:
+
+- Stolen Devices Can Connect
+- Rogue Devices Can Connect
+- Insider Threats Exist
+- Malware Can Spread
+- Attackers Can Move Laterally
+
+Organizations needed a security model where:
+
+NO DEVICE IS TRUSTED BY DEFAULT.
+
+This concept is called:
+
+Zero Trust
+
+Zero Trust follows a simple principle:
+
+"Never Trust, Always Verify"
+
+At Layer 2 (Switching Layer), this means every user and every device must be authenticated, authorized, and continuously validated before receiving network access.
+
+What will happen
+================
+1. Device connects to switch port.
+2. Switch does NOT trust the device automatically.
+3. 802.1X authentication starts.
+4. If 802.1X is unavailable, MAB is attempted.
+5. Cisco ISE validates identity.
+6. Device posture may be checked.
+7. VLAN and permissions are assigned.
+8. Continuous policy enforcement occurs.
+9. Access is granted only to approved resources.
+
+Zero Trust Components at Layer 2
+================================
+
+Identity Verification
+---------------------
+
+- 802.1X
+- MAB
+- AAA
+- RADIUS
+
+Access Control
+--------------
+
+- dACL
+- PACL
+- VACL
+- Dynamic VLAN Assignment
+
+Segmentation
+------------
+
+- VLAN Security
+- TrustSec
+- SGT
+- SGACL
+
+Compliance Verification
+-----------------------
+
+- NAC
+- Posture Assessment
+
+Infrastructure Security
+-----------------------
+
+- DHCP Snooping
+- DAI
+- IP Source Guard
+- Port Security
+- BPDU Guard
+
+Monitoring
+----------
+
+- Syslog
+- SNMPv3
+- SPAN
+- Cisco ISE
+
+Example
+
+Traditional Access
+------------------
+
+Laptop
+   |
+Switch
+   |
+Network
+
+Result:
+--------
+Automatically Trusted
+
+
+Zero Trust Access
+-----------------
+
+Laptop
+   |
+802.1X
+   |
+Switch
+   |
+Cisco ISE
+   |
+Policy Check
+   |
+dACL + VLAN + SGT
+   |
+Network Access
+
+Result:
+--------
+Trust Must Be Earned
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. No implicit trust.
+2. Strong user authentication.
+3. Strong device authentication.
+4. Reduces insider threats.
+5. Reduces lateral movement.
+6. Supports micro-segmentation.
+7. Dynamic policy enforcement.
+8. Better compliance and auditing.
+9. Foundation for modern enterprise security.
+
+Disadvantages
+-------------
+1. Complex deployment.
+2. Requires Cisco ISE or NAC platform.
+3. More operational overhead.
+4. Requires endpoint support.
+5. Policy design is critical.
+
+Hence what came next
+--------------------
+After implementing Zero Trust at Layer 2, organizations wanted Zero Trust across the entire enterprise.
+
+Including:
+
+- Campus Network
+- Data Center
+- Wireless Network
+- Cloud
+- Remote Users
+
+This led to:
+
+Zero Trust Architecture (ZTA)
+
+which extends identity-based security across all network domains.
+
+One-Shot Configuration Blueprint
+================================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Configure RADIUS/ISE
+
+Switch(config)# radius server ISE
+Switch(config-radius-server)# address ipv4 192.168.99.10
+Switch(config-radius-server)# key Cisco123
+
+
+Enable 802.1X
+
+Switch(config)# dot1x system-auth-control
+
+
+Configure Access Port
+
+Switch(config)# interface fa0/1
+
+Switch(config-if)# authentication port-control auto
+
+Switch(config-if)# mab
+
+Switch(config-if)# dot1x pae authenticator
+
+
+(Optional)
+
+Guest VLAN
+
+Switch(config-if)# authentication event no-response action authorize vlan 999
+
+
+(Optional)
+
+TrustSec Enforcement
+
+Switch(config)# cts role-based enforcement
+
+Verification
+============
+
+show authentication sessions
+
+show access-session
+
+show cts role-based permissions
+
+show dot1x all
+
+show radius statistics
+
+Expected Result
+===============
+
+User Authentication:
+--------------------
+Required
+
+Device Authentication:
+----------------------
+Required
+
+Unauthorized Device:
+--------------------
+Blocked
+
+Guest Device:
+-------------
+Restricted
+
+Policy Enforcement:
+-------------------
+Dynamic
+
+Lateral Movement:
+-----------------
+Reduced
+
+Security:
+---------
+Maximum
+
+Summary
+=======
+
+Problem:
+Traditional Layer 2 networks trusted devices once connected.
+
+Solution:
+Implement Zero Trust Network Access using:
+- 802.1X
+- MAB
+- Cisco ISE
+- NAC
+- Dynamic VLAN Assignment
+- dACL
+- TrustSec
+
+Benefit:
+Every user and device must prove identity before receiving network access.
+
+Limitation:
+Requires a well-designed identity and policy infrastructure.
+
+Next Practical:
+Zero Trust Architecture (ZTA)
