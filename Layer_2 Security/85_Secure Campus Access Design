@@ -1,0 +1,280 @@
+Name :
+================
+Secure Campus Access Design
+
+Why we did this
+================
+Modern campus networks must support:
+
+- Employees
+- Guests
+- Contractors
+- IoT Devices
+- IP Phones
+- Wireless Users
+
+At the same time, the network must remain:
+
+- Secure
+- Scalable
+- Easy to Manage
+- Resilient
+
+If security is not implemented properly:
+
+- Unauthorized users may connect
+- Rogue devices may gain access
+- VLAN hopping may occur
+- Malware may spread laterally
+- Network resources may be exposed
+
+Administrators therefore needed a complete campus security architecture.
+
+This is known as:
+
+Secure Campus Access Design
+
+What will happen
+================
+1. Users connect to the access layer.
+2. Devices are authenticated using 802.1X or MAB.
+3. Cisco ISE verifies identity.
+4. Dynamic VLAN Assignment may occur.
+5. dACLs and TrustSec policies are applied.
+6. East-West traffic is controlled.
+7. Secure management and monitoring are enforced.
+8. Only authorized users gain appropriate access.
+
+Secure Campus Components
+========================
+
+Access Layer Security
+---------------------
+
+- Port Security
+- BPDU Guard
+- DHCP Snooping
+- DAI
+- IP Source Guard
+- Storm Control
+- 802.1X
+- MAB
+
+Identity Services
+-----------------
+
+- Cisco ISE
+- RADIUS
+- AAA
+- Dynamic VLAN Assignment
+- dACL
+
+Segmentation
+------------
+
+- VLANs
+- VACLs
+- PACLs
+- TrustSec SGTs
+- East-West Isolation
+
+Management Security
+-------------------
+
+- SSH
+- SNMPv3
+- Syslog
+- NTP Authentication
+- Management VLAN
+
+Infrastructure Security
+-----------------------
+
+- Root Guard
+- Loop Guard
+- UDLD
+- EtherChannel Security
+- MACsec
+
+Example
+
+Traditional Campus
+------------------
+
+User
+  |
+Switch
+  |
+Network
+
+Result:
+--------
+Limited Security Controls
+
+
+Secure Campus
+-------------
+
+User
+  |
+802.1X / MAB
+  |
+Access Switch
+  |
+Cisco ISE
+  |
+SGT / VLAN / dACL
+  |
+Network
+
+Result:
+--------
+Identity-Based Secure Access
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Strong access control.
+2. Centralized policy management.
+3. User and device authentication.
+4. Network segmentation.
+5. Reduced lateral movement.
+6. Improved compliance.
+7. Better visibility and monitoring.
+8. Supports Zero Trust principles.
+9. Scalable enterprise design.
+
+Disadvantages
+-------------
+1. Higher deployment cost.
+2. Requires planning and design.
+3. More operational complexity.
+4. Multiple technologies must integrate.
+5. Requires skilled administrators.
+
+Hence what came next
+--------------------
+After securing the entire campus network, organizations wanted a security model where:
+
+- No user is automatically trusted.
+- No device is automatically trusted.
+- Every connection is continuously verified.
+
+This led to:
+
+Zero Trust Network Architecture (ZTNA)
+
+which assumes "Never Trust, Always Verify."
+
+One-Shot Design Blueprint
+=========================
+
+Access Layer
+
+Switch(config)# spanning-tree portfast default
+Switch(config)# spanning-tree portfast bpduguard default
+Switch(config)# ip dhcp snooping
+Switch(config)# ip arp inspection vlan 10
+
+
+Identity Layer
+
+Switch(config)# aaa new-model
+Switch(config)# dot1x system-auth-control
+
+
+Access Interfaces
+
+Switch(config)# interface fa0/1
+Switch(config-if)# authentication port-control auto
+Switch(config-if)# mab
+Switch(config-if)# dot1x pae authenticator
+
+
+Management Security
+
+Switch(config)# ip ssh version 2
+Switch(config)# no ip http server
+Switch(config)# snmp-server group NMSGROUP v3 priv
+
+
+Monitoring
+
+Switch(config)# logging host 192.168.99.50
+Switch(config)# ntp authenticate
+
+Verification
+============
+
+show authentication sessions
+
+show port-security
+
+show ip dhcp snooping
+
+show ip arp inspection
+
+show logging
+
+show cts role-based permissions
+
+Expected Result
+===============
+
+Authorized Users:
+-----------------
+Allowed
+
+Unauthorized Devices:
+---------------------
+Blocked
+
+Guest Devices:
+--------------
+Guest VLAN
+
+Management Access:
+------------------
+Secure
+
+East-West Traffic:
+------------------
+Controlled
+
+Network Monitoring:
+-------------------
+Centralized
+
+Campus Security:
+----------------
+Comprehensive
+
+Summary
+=======
+
+Problem:
+Large campus networks require protection against unauthorized users, rogue devices, Layer 2 attacks, and lateral movement.
+
+Solution:
+Implement a Secure Campus Access Design using:
+- 802.1X
+- MAB
+- Cisco ISE
+- Dynamic VLANs
+- dACLs
+- TrustSec
+- DHCP Snooping
+- DAI
+- Port Security
+- Secure Management
+
+Benefit:
+Provides identity-based, policy-driven, and highly secure campus network access.
+
+Limitation:
+Requires proper design, integration, and operational management.
+
+Next Practical:
+Zero Trust Network Architecture (ZTNA)
