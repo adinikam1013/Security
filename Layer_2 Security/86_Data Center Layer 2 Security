@@ -1,0 +1,310 @@
+Name :
+================
+Data Center Layer 2 Security
+
+Why we did this
+================
+A Data Center contains critical resources such as:
+
+- Servers
+- Storage Systems
+- Virtual Machines
+- Hypervisors
+- Databases
+- Application Clusters
+
+Unlike Campus Networks, data centers have a large amount of:
+
+East-West Traffic
+
+Examples:
+
+- Server ↔ Server
+- VM ↔ VM
+- Storage ↔ Server
+
+This traffic often remains inside Layer 2 domains.
+
+Because of this, Layer 2 attacks can have a much larger impact.
+
+Common Risks:
+
+- MAC Flooding
+- ARP Spoofing
+- Rogue DHCP Servers
+- VLAN Hopping
+- STP Attacks
+- Broadcast Storms
+- Lateral Movement Attacks
+
+Administrators needed strong Layer 2 security controls specifically for data center environments.
+
+This led to:
+
+Data Center Layer 2 Security
+
+What will happen
+================
+1. Devices connect to the Data Center Network.
+2. Layer 2 security features are enabled.
+3. Rogue DHCP servers are blocked.
+4. ARP spoofing attacks are prevented.
+5. STP manipulation is stopped.
+6. Broadcast storms are controlled.
+7. East-West traffic is secured.
+8. Data Center availability is maintained.
+
+Data Center Layer 2 Security Components
+=======================================
+
+Access Control
+--------------
+
+- Port Security
+- 802.1X
+- MAB
+- NAC
+
+DHCP Protection
+---------------
+
+- DHCP Snooping
+
+ARP Protection
+--------------
+
+- Dynamic ARP Inspection (DAI)
+
+IP Protection
+-------------
+
+- IP Source Guard
+
+STP Protection
+--------------
+
+- BPDU Guard
+- Root Guard
+- Loop Guard
+- UDLD
+
+Switch Protection
+-----------------
+
+- Storm Control
+- Protected Ports
+
+Segmentation
+------------
+
+- VLAN Security
+- VACL
+- PACL
+- TrustSec
+- SGT
+
+Monitoring
+----------
+
+- SPAN
+- RSPAN
+- ERSPAN
+- Syslog
+
+Encryption
+----------
+
+- MACsec
+
+Example
+
+Without Security
+----------------
+
+Server A
+     |
+     |
+Switch
+     |
+     |
+Server B
+
+Problems:
+---------
+Rogue DHCP
+ARP Spoofing
+Broadcast Storms
+
+Result:
+--------
+Service Disruption
+
+
+With Security
+-------------
+
+Server A
+     |
+ DHCP Snooping
+ DAI
+ IPSG
+ MACsec
+     |
+Switch
+     |
+TrustSec
+     |
+Server B
+
+Result:
+--------
+Secure Layer 2 Environment
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Protects critical servers.
+2. Prevents Layer 2 attacks.
+3. Reduces lateral movement.
+4. Improves availability.
+5. Protects virtualized environments.
+6. Improves compliance.
+7. Supports Zero Trust strategies.
+8. Reduces insider threats.
+
+Disadvantages
+-------------
+1. More complex deployment.
+2. Requires careful planning.
+3. Additional operational overhead.
+4. Some features require advanced hardware.
+5. Extensive testing may be required.
+
+Hence what came next
+--------------------
+Traditional VLAN-based segmentation is often not enough in modern data centers.
+
+Administrators wanted:
+
+- Workload-Based Security
+- VM-to-VM Isolation
+- Application-Based Policies
+- Identity-Based Segmentation
+
+This led to:
+
+Micro-Segmentation
+
+which provides granular security between servers, VMs, containers, and applications.
+
+One-Shot Configuration Blueprint
+================================
+
+DHCP Protection
+
+Switch(config)# ip dhcp snooping
+Switch(config)# ip dhcp snooping vlan 10
+
+
+ARP Protection
+
+Switch(config)# ip arp inspection vlan 10
+
+
+IP Protection
+
+Switch(config)# interface fa0/1
+Switch(config-if)# ip verify source
+
+
+STP Security
+
+Switch(config)# spanning-tree portfast default
+Switch(config)# spanning-tree portfast bpduguard default
+Switch(config)# spanning-tree loopguard default
+
+
+Storm Protection
+
+Switch(config)# interface fa0/1
+Switch(config-if)# storm-control broadcast level 5.00
+
+
+Management Security
+
+Switch(config)# ip ssh version 2
+Switch(config)# no ip http server
+Switch(config)# snmp-server group NMSGROUP v3 priv
+
+Verification
+============
+
+show ip dhcp snooping
+
+show ip arp inspection
+
+show spanning-tree summary
+
+show storm-control
+
+show authentication sessions
+
+Expected Result
+===============
+
+Rogue DHCP:
+-----------
+Blocked
+
+ARP Spoofing:
+-------------
+Blocked
+
+STP Attacks:
+------------
+Prevented
+
+Broadcast Storms:
+-----------------
+Limited
+
+Server Communication:
+---------------------
+Controlled
+
+Data Center Availability:
+-------------------------
+Maintained
+
+Security:
+---------
+Enhanced
+
+Summary
+=======
+
+Problem:
+Data centers contain critical systems that are vulnerable to Layer 2 attacks such as DHCP spoofing, ARP poisoning, STP manipulation, and lateral movement.
+
+Solution:
+Deploy Layer 2 security controls including:
+- DHCP Snooping
+- DAI
+- IP Source Guard
+- BPDU Guard
+- Root Guard
+- Loop Guard
+- Storm Control
+- TrustSec
+- MACsec
+
+Benefit:
+Provides a resilient, secure, and highly available Layer 2 data center environment.
+
+Limitation:
+Requires proper design, testing, and operational management.
+
+Next Practical:
+Micro-Segmentation
