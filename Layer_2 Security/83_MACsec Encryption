@@ -1,0 +1,195 @@
+
+Name :
+================
+MACsec Encryption (IEEE 802.1AE)
+
+Why we did this
+================
+Many security technologies protect:
+
+- User Authentication (802.1X)
+- Access Control (ACLs)
+- VLAN Segmentation
+- NAC Policies
+
+However, traffic traveling across a network link may still be vulnerable to:
+
+- Packet Sniffing
+- Man-in-the-Middle Attacks
+- Traffic Manipulation
+- Data Theft
+
+An attacker with physical access to the network could potentially capture packets moving between switches.
+
+Administrators needed a way to protect data while it is traveling across Ethernet links.
+
+To solve this problem, IEEE introduced:
+
+MACsec (Media Access Control Security)
+
+MACsec provides Layer 2 encryption for Ethernet traffic.
+
+What will happen
+================
+1. Devices authenticate using 802.1X/MKA.
+2. Encryption keys are exchanged.
+3. Ethernet frames are encrypted.
+4. Traffic travels securely across the link.
+5. Unauthorized users cannot read captured packets.
+6. Data integrity is verified.
+
+Example
+
+Without MACsec
+--------------
+
+Switch A -------- Switch B
+
+Traffic:
+---------
+Plain Text Ethernet Frames
+
+Result:
+--------
+Attacker can capture and inspect traffic.
+
+
+With MACsec
+-----------
+
+Switch A ======== Switch B
+
+Encrypted Ethernet Frames
+
+Result:
+--------
+Captured traffic is unreadable.
+
+Advantages and Disadvantages of this, hence what came next
+==========================================================
+
+Advantages
+----------
+1. Encrypts Layer 2 traffic.
+2. Protects against packet sniffing.
+3. Prevents unauthorized traffic inspection.
+4. Provides data integrity.
+5. Supports secure switch-to-switch links.
+6. Works with 802.1X.
+7. Strong enterprise security.
+
+Disadvantages
+-------------
+1. Requires MACsec-capable hardware.
+2. Additional CPU/hardware processing.
+3. More complex deployment.
+4. Key management required.
+5. Not supported on all devices.
+
+Hence what came next
+--------------------
+After protecting data in transit, organizations wanted to validate device security posture before granting network access.
+
+Questions included:
+
+- Is antivirus running?
+- Is the firewall enabled?
+- Is the OS patched?
+- Is the endpoint compliant?
+
+This led to:
+
+Posture Assessment
+
+which evaluates endpoint health before full access is granted.
+
+One-Shot Configuration
+======================
+
+Enable AAA
+
+Switch(config)# aaa new-model
+
+
+Configure 802.1X
+
+Switch(config)# dot1x system-auth-control
+
+
+Configure MACsec Interface
+
+Switch(config)# interface g0/1
+
+Switch(config-if)# authentication port-control auto
+
+Switch(config-if)# mab
+
+Switch(config-if)# dot1x pae authenticator
+
+
+Enable MACsec
+
+Switch(config-if)# mka policy MACSEC_POLICY
+
+Switch(config-if)# macsec network-link
+
+
+(Optional)
+
+Define MKA Policy
+
+Switch(config)# mka policy MACSEC_POLICY
+
+Verification
+============
+
+show macsec interface g0/1
+
+show macsec mka session
+
+show mka sessions
+
+Expected Result
+===============
+
+Link Encryption:
+----------------
+Enabled
+
+Traffic:
+---------
+Encrypted
+
+Integrity Check:
+----------------
+Enabled
+
+Sniffing Risk:
+--------------
+Reduced
+
+802.1X Integration:
+-------------------
+Supported
+
+Security:
+---------
+Greatly Improved
+
+Summary
+=======
+
+Problem:
+Traffic traveling between network devices could be intercepted and analyzed.
+
+Solution:
+Use MACsec (IEEE 802.1AE) to encrypt Ethernet traffic at Layer 2.
+
+Benefit:
+Provides confidentiality, integrity, and protection against packet sniffing and man-in-the-middle attacks.
+
+Limitation:
+Requires MACsec-capable hardware and proper key management.
+
+Next Practical:
+Posture Assessment
